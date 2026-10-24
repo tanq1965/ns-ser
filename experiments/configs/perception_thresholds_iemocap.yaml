@@ -1,0 +1,8 @@
+f0_mean: 162.76729788381786
+energy_mean: 0.013262930326163769
+speaking_rate: 0.8355745880878398
+pause_ratio: 0.15323943661971834
+dataset: IEMOCAP
+split: train
+n_samples: 5911
+fitted_at: '2026-10-17'

@@ -1,0 +1,8 @@
+f0_mean: 204.84759054293698
+energy_mean: 0.024358638562262058
+speaking_rate: 0.7417480642475416
+pause_ratio: 0.14308943089430895
+dataset: MELD
+split: train
+n_samples: 8244
+fitted_at: '2026-09-28'
