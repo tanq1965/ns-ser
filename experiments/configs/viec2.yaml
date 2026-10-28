@@ -1,0 +1,23 @@
+seed: 2026
+n_bootstrap: 1000
+activation_threshold: 0.30   # [X], prereg
+p1_rate_threshold: 0.30      # [P1-RATE], prereg
+frame_period_s: 0.01         # đo thực nghiệm, xem docs/decisions.md 2026-10-17
+internal_pause_min_s: 0.15
+
+iemocap:
+  metadata_path: data/iemocap/metadata.csv
+  features_train_path: data/iemocap/features_train.csv
+  p1_groundtruth_out: data/iemocap/p1_groundtruth_train.csv
+
+meld:
+  transcript_train_path: data/meld/transcript_train.csv
+  features_train_path: data/meld/features_train.csv
+  p1_syllables_out: data/meld/p1_syllables_train.csv
+
+fake:
+  n_rows: 240
+  meld_features_path: data/meld/features_train_FAKE.csv
+  iemocap_features_path: data/iemocap/features_train_FAKE.csv
+  meld_groundtruth_path: data/meld/p1_syllables_train_FAKE.csv
+  iemocap_groundtruth_path: data/iemocap/p1_groundtruth_train_FAKE.csv
