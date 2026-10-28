@@ -1,5 +1,9 @@
 data/raw/
 data/processed/
+data/iemocap/
+data/meld/
+*.wav
+*.avi
 
 experiments/runs/*/checkpoint/
 
@@ -8,3 +12,13 @@ __pycache__/
 .pytest_cache/
 venv/
 .venv/
+
+.env
+
+scratch/
+data/*
+!data/DATA_CARD.md
+experiments/runs/
+*.log
+
+reports/
