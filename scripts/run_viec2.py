@@ -53,10 +53,12 @@ def resolve_iemocap_root() -> Path | None:
     return root_path.resolve()
 
 
-def run_part_a_iemocap(config: dict, root: Path) -> dict:
+def run_part_a_iemocap(config: dict, root: Path, final_comparison: bool = False) -> dict:
     """A1: đáp án P1 từ forced alignment IEMOCAP (chỉ train, chỉ has_alignment)."""
     metadata = pd.read_csv(REPO_ROOT / config["iemocap"]["metadata_path"])
 
+    # Chỉ dùng cho số liệu báo cáo in dưới đây — lớp bảo vệ thật nằm trong
+    # iemocap_p1_groundtruth (gọi check_test_seal cho mọi split có trong metadata).
     train_all = metadata[metadata["split"] == "train"]
     train_with_alignment = train_all[train_all["has_alignment"]]
     train_without_alignment = train_all[~train_all["has_alignment"]]
@@ -66,6 +68,7 @@ def run_part_a_iemocap(config: dict, root: Path) -> dict:
         root,
         frame_period_s=config["frame_period_s"],
         internal_pause_min_s=config["internal_pause_min_s"],
+        final_comparison=final_comparison,
     )
 
     out_path = REPO_ROOT / config["iemocap"]["p1_groundtruth_out"]
@@ -190,6 +193,7 @@ def main() -> None:
     parser.add_argument("--fake", action="store_true", help="Dùng bảng đặc trưng giả, bỏ gate prereg")
     parser.add_argument("--final-comparison", action="store_true")
     parser.add_argument("--config", default="experiments/configs/viec2.yaml")
+    parser.add_argument("--out-dir", default=None, help="Thư mục chứa output run (mặc định: experiments/runs/)")
     args = parser.parse_args()
 
     parts = {p.strip().upper() for p in args.parts.split(",")}
@@ -197,7 +201,8 @@ def main() -> None:
 
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_id = f"fake_{timestamp}" if args.fake else f"run_{timestamp}"
-    run_dir = REPO_ROOT / "experiments" / "runs" / run_id
+    runs_base = Path(args.out_dir) if args.out_dir else REPO_ROOT / "experiments" / "runs"
+    run_dir = runs_base / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
 
     result: dict = {"run_id": run_id, "fake": args.fake, "parts_run": sorted(parts), "seed": config["seed"]}
@@ -205,7 +210,7 @@ def main() -> None:
     if "A" in parts:
         root_path = resolve_iemocap_root()
         if root_path is not None and root_path.exists():
-            result["part_a_iemocap"] = run_part_a_iemocap(config, root_path)
+            result["part_a_iemocap"] = run_part_a_iemocap(config, root_path, final_comparison=args.final_comparison)
         else:
             print("Thiếu/không tồn tại IEMOCAP_ROOT -> bỏ qua Phần A1.")
         result["part_a_meld"] = run_part_a_meld(config)

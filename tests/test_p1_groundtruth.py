@@ -118,3 +118,60 @@ def test_iemocap_p1_groundtruth_computes_expected_columns(tmp_path):
     assert row["sil_ratio_all"] == pytest.approx(0.35 / 2.0)
     assert row["sil_ratio_internal"] == pytest.approx(0.15 / 2.0)
     assert row["n_internal_pauses"] == 1
+
+
+def test_iemocap_p1_groundtruth_blocks_test_split_without_final_comparison(tmp_path):
+    root = tmp_path  
+    metadata = pd.DataFrame(
+        [
+            {
+                "session": 5,
+                "dialog_id": "FakeDialogTest",
+                "audio_id": "FakeTestUtt",
+                "duration_wav": 1.0,
+                "split": "test",
+                "has_alignment": True,
+            },
+        ]
+    )
+
+    with pytest.raises(RuntimeError):
+        iemocap_p1_groundtruth(metadata, root)
+
+
+def test_iemocap_p1_groundtruth_allows_test_split_with_final_comparison(tmp_path):
+    root = tmp_path
+    fa_dir = root / "Session1" / "sentences" / "ForcedAlignment" / "FakeDialog"
+    fa_dir.mkdir(parents=True)
+    _write(fa_dir / "FakeUtt.syseg", "  SFrm  EFrm Syllable\n    10    20 AX\n")
+    _write(
+        fa_dir / "FakeUtt.phseg",
+        "\t SFrm  EFrm   SegAScr Phone\n\t    0     9      100 SIL\n\t   10    19      200 AX\n",
+    )
+
+    metadata = pd.DataFrame(
+        [
+            {
+                "session": 1,
+                "dialog_id": "FakeDialog",
+                "audio_id": "FakeUtt",
+                "duration_wav": 1.0,
+                "split": "train",
+                "has_alignment": True,
+            },
+            {
+                # Chỉ để kiểm tra check_test_seal không raise; split=="train" filter nội bộ
+                # loại dòng này khỏi xử lý nên không cần file alignment thật cho nó.
+                "session": 5,
+                "dialog_id": "FakeDialogTest",
+                "audio_id": "FakeTestUtt",
+                "duration_wav": 1.0,
+                "split": "test",
+                "has_alignment": True,
+            },
+        ]
+    )
+
+    result = iemocap_p1_groundtruth(metadata, root, final_comparison=True)
+
+    assert list(result["audio_id"]) == ["FakeUtt"]

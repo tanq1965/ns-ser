@@ -122,3 +122,20 @@
   `origin/feat/perception-iemocap-pipeline`. Nhánh này không push, không vào
   main. Khi nhánh perception vào main, commit adapter được chuyển sang nhánh
   chính thức; `tmp/integrate` xoá.
+
+## 2026-11-01 — Cách trả lời K1–K5 của Việc 2
+- K1, K2, K4, K5 đã được trả lời bằng cách đọc trực tiếp code nhánh
+  `feat/perception-iemocap-pipeline` (review 28/10, xác minh 1/11):
+  K1 không chuẩn hoá âm lượng (`src/perception/audio_io.py:9-28`);
+  K2 `voiced_segment_count` đếm đoạn `voiced_flag` của `librosa.pyin`
+  (`features.py:32-34, 45, 71-79`), không dùng mặt nạ RMS;
+  K4 `energy_mean` tính trên toàn bộ khung, kể cả khung lặng
+  (`features.py:41-42`); K5 không có khung hữu thanh thì f0 = 0.0
+  (`features.py:35-36`).
+- Vì vậy không chạy phần grep tự động K1.1/K2/K4 và phép kiểm K1.2 trên audio
+  thật như spec Việc 2 ghi; câu trả lời lấy từ code là trực tiếp hơn.
+- K5: số câu `f0_mean == 0` trên train báo trong báo cáo mô tả của adapter.
+- K3 (lệch số mẫu MELD train) chỉ áp dụng cho MELD; không chạy vì bộ dữ liệu
+  chính là IEMOCAP.
+- Phần còn lại của Việc 2 (P3, P1-RATE, so PAUSE với forced alignment) chạy
+  trên bảng đặc trưng train do adapter sinh ra.

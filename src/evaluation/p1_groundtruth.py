@@ -14,6 +14,7 @@ import pandas as pd
 import pronouncing
 
 from data.iemocap import read_phseg, read_syseg
+from evaluation.guards import check_test_seal
 
 _VOWEL_GROUP_RE = re.compile(r"[aeiouyAEIOUY]+")
 _PUNCT_RE = re.compile(r"[^\w\s']")
@@ -36,13 +37,21 @@ def iemocap_p1_groundtruth(
     root: Union[str, Path],
     frame_period_s: float = 0.01,
     internal_pause_min_s: float = 0.15,
+    final_comparison: bool = False,
 ) -> pd.DataFrame:
     """A1: đáp án P1 từ forced alignment IEMOCAP.
 
     Chỉ lấy câu split=="train" và has_alignment=True. Cột:
     n_syllables, syl_rate_total, sil_ratio_all, sil_ratio_internal,
     n_internal_pauses (chỉ để mô tả).
+
+    Gọi check_test_seal(split, final_comparison) cho mọi giá trị split có
+    trong `metadata` (như evaluation.features.load_feature_table) trước khi
+    lọc — raise RuntimeError nếu có split=="test" và final_comparison=False.
     """
+    for split_value in sorted(metadata["split"].dropna().unique()):
+        check_test_seal(split_value, final_comparison=final_comparison)
+
     root = Path(root)
     subset = metadata[(metadata["split"] == "train") & metadata["has_alignment"]]
 
