@@ -55,6 +55,21 @@ Tổng theo split (mọi emotion_raw, không chỉ 4-lớp): train 6.501, val 1.
 ### Lưu trữ
 - `data/iemocap/metadata.csv`: dữ liệu dẫn xuất từ nhãn IEMOCAP, nằm trong `.gitignore`, KHÔNG commit.
 
+### Bản IEMOCAP đang dùng
+- Nguồn: bản chính thức USC SAIL, tại
+  `data/raw/IEMOCAP_full_release_withoutVideos/IEMOCAP_full_release`.
+  Dung lượng: 24,065 GB, trong đó 76% là dữ liệu MOCAP (`.txt`);
+  vẫn còn 28 file `.avi` dù tên thư mục là `withoutVideos`.
+- Đề tài chỉ dùng:
+  - `Session*/sentences/wav`: 10.039 file `.wav`, 16 kHz/16-bit/mono, 1,433 GB;
+  - `Session*/sentences/ForcedAlignment`: 10.037 câu ×
+    `.wdseg`/`.phseg`/`.syseg`/`.stseg`; thiếu `Ses03M_impro03_M001`,
+    `Ses03F_impro07_M030`;
+  - `Session*/dialog/EmoEvaluation`, `Session*/dialog/transcriptions`.
+- `sentences/wav` có 4 file `.pk` có sẵn từ bản phát hành
+  (`Ses01F_script01_3_F025`, `Ses02F_impro07_F019`, `Ses02M_script03_2_F041`,
+  `Ses04F_impro08_F011`). Không dùng; không mở bằng pickle.
+
 ## Dataset dự phòng: MELD
 - Dùng khi IEMOCAP access bị trễ quá thời hạn cho phép trong kế hoạch 14 tuần
 - Split strategy: CHƯA CHỐT

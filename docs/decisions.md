@@ -54,3 +54,71 @@
   50 câu train ngẫu nhiên seed 2026) — không dùng `.wdseg` cho PAUSE vì
   `.wdseg` chỉ đánh dấu im lặng ở cấp từ (`<sil>`, `<s>`, `</s>`), thô hơn
   mức âm vị cần cho P1.
+
+## 2026-11-01 — Nguồn nhãn IEMOCAP: chỉ dùng EmoEvaluation của bản chính thức
+- **Quyết định:** nhãn, split, speaker, giới tính, activation lấy duy nhất từ
+  `data/iemocap/metadata.csv` (parse EmoEvaluation của bản USC SAIL). Không
+  dùng file nhãn của bản phân phối lại nào. Âm thanh: `sentences/wav` của bản
+  chính thức; cả hai thành viên đều có bản tải theo license USC SAIL.
+- **Lý do:** cấu hình và kết quả thăm dò IEMOCAP trên nhánh
+  `feat/perception-iemocap-pipeline` (`perception_thresholds_iemocap.yaml`,
+  run `iemocap_smoke_run_2026_10_17`) dùng tập nhãn khác quy ước chuẩn:
+  7.536 câu 4 lớp (train 5.911, test 1.625) thay vì 5.531 câu.
+  - Tập nhãn này khớp với một file nhãn IEMOCAP phân phối lại công khai
+    (`training_data.csv`: `file_id`, `emotion`, `audio_path`; 10.039 dòng),
+    lưu tại `data/external/kaggle_iemocap/` chỉ để đối chiếu: áp logic của
+    `src/perception/datasets/iemocap.py` lên file đó tái tạo đúng 5.911/1.625.
+  - File đó gán nhãn cho cả câu không đạt đa số người chấm (`xxx` trong
+    EmoEvaluation). Đối chiếu với `metadata.csv` (chỉ đếm nhãn): 10.039 mã câu
+    khớp 100%; 2.007 câu dư, trong đó 1.939 câu là `xxx`; trên 5.531 câu chuẩn
+    nhãn lệch 20 câu (0,4%).
+- **Hệ quả:** hai hiện vật trên chỉ là thăm dò, không dùng cho kết quả của đề
+  tài; ngưỡng fit lại trên 3.552 câu train (xem entry adapter).
+
+## 2026-11-01 — Ghi nhận các lần tính kết quả trên tập test
+- MELD test, 28/9 và 29/9 (trước prereg 3/10): tính accuracy/macro-F1,
+  confusion matrix, classification report; notebook
+  `notebooks/meld_improved_pipeline.ipynb` cell 27 xem 5 ví dụ lỗi cụ thể
+  trên test. Tham số tune chỉ chọn theo dev.
+- IEMOCAP Session 5, `run_at` 17/10, commit `eb8d0ab` (24/10): NS-SER với
+  ngưỡng median, trên 1.625 câu. Đã xem accuracy và macro-F1.
+- Quy tắc niêm phong (`check_test_seal`) và entry 17/10 lần đầu lên git ở
+  commit `1e03c8c` ngày 28/10. Trước đó quy tắc chưa được thông báo,
+  nên lần chạy 17/10 không vi phạm một quy tắc mà người chạy đã biết.
+- Danh sách trên dựa trên những gì có trong repo (commit, notebook,
+  `metrics.json`).
+- Cấu hình NS-SER (ngưỡng median + 6 rule) đã khoá trong prereg 3/10, trước
+  lần xem IEMOCAP. Phần code perception sẽ dùng tiếp không có tham số chọn
+  theo Session 5. Chưa có kết quả CB/E2E nào trên test của bộ nào.
+- Từ nay: mọi chẩn đoán dẫn tới thay đổi thiết kế chỉ dùng train; tập test
+  chính thức chỉ chạy một lần với cờ `--final-comparison`.
+
+## 2026-11-01 — Chọn bộ dữ liệu chính
+- **Luật đã đăng ký** (trích nguyên văn `docs/decisions_2026-10-03_prereg.md`):
+  "Bộ dữ liệu chính: IEMOCAP (test Session 5), nếu đã có quyền truy cập và
+  pipeline chạy xong trên IEMOCAP trước khi bắt đầu thực nghiệm đầy đủ Tuần
+  8-9 (26/10/2026). Nếu không, dùng MELD (split test chính thức). Bộ còn lại
+  báo cáo phụ với cùng quy tắc. Ghi lựa chọn vào `docs/decisions.md` trước
+  khi chạy so sánh."
+- Mốc 26/10 là mốc xét điều kiện; yêu cầu ghi entry là trước khi chạy so
+  sánh. Entry viết ngày 1/11, chưa có lần chạy so sánh nào, nên đúng
+  yêu cầu.
+- Dữ kiện tại 26/10: đã có quyền truy cập bản IEMOCAP chính thức (metadata
+  parse từ bản USC SAIL, split chính thức xong 17/10); pipeline NS-SER
+  end-to-end đã chạy trên âm thanh IEMOCAP (run 17/10, commit `eb8d0ab`
+  24/10).
+- Áp luật: điều kiện thoả → bộ dữ liệu chính là IEMOCAP.
+
+## 2026-11-01 — Adapter đặc trưng IEMOCAP và nhánh tích hợp tạm
+- Trích lại đặc trưng trên `sentences/wav` của bản chính thức bằng chính hàm
+  `extract_features` của module perception (`src/perception/features.py`),
+  không dùng `train_features.jsonl` cũ (lọc theo nhãn Kaggle, có thể thiếu
+  câu train). Không sửa hàm trích (kể cả PAUSE và sentinel F0 = 0); mọi thay
+  đổi cách đo phải qua entry riêng, chỉ dựa trên train.
+- Ngưỡng: `fit_thresholds` của module perception, chỉ trên 3.552 câu train;
+  `predict_concepts` luôn nhận ngưỡng tường minh.
+- Chỉ sinh bảng train và val; không sinh bảng test tới lần so sánh cuối.
+- Adapter phát triển trên nhánh cục bộ `tmp/integrate` = `feat/tan-iemocap-eval` + merge
+  `origin/feat/perception-iemocap-pipeline`. Nhánh này không push, không vào
+  main. Khi nhánh perception vào main, commit adapter được chuyển sang nhánh
+  chính thức; `tmp/integrate` xoá.
