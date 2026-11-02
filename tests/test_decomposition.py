@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -14,6 +15,7 @@ from evaluation.decomposition import (
     infer_label_for_c4_cell,
     infer_labels,
     paired_bootstrap_ci,
+    run_decomposition,
     ua_score,
 )
 from knowledge.kg import load_kg
@@ -145,3 +147,32 @@ def test_paired_bootstrap_ci_matches_hand_calc():
     # (d1,d1)->9.0 (25%), (d1,d2)/(d2,d1)->13.5 (50%), (d2,d2)->18.0 (25%).
     assert result["ci_low"] == pytest.approx(9.0)
     assert result["ci_high"] == pytest.approx(18.0)
+
+
+def test_run_decomposition_end_to_end_smoke():
+    """Chạy trọn `run_decomposition` trên dữ liệu giả nhỏ -> không raise, mọi
+    khoá JSON-hoá được (bắt lại lỗi crosstab trên Series tuple đã gặp khi chạy
+    thật trên features_train.csv/features_val.csv)."""
+    rng_rows = [
+        ("d1", "ANGER", 1, 1, 1, 0),
+        ("d1", "ANGER", 1, 1, 1, 0),
+        ("d2", "HAPPY", 1, 1, 0, 1),
+        ("d2", "HAPPY", 1, 1, 0, 1),
+        ("d3", "SAD", 0, 0, 0, 1),
+        ("d3", "SAD", 0, 0, 0, 1),
+        ("d4", "NEUTRAL", 0, 0, 0, 0),
+        ("d4", "NEUTRAL", 0, 0, 0, 0),
+    ]
+    columns = ["dialog_id", "emotion_4class", "tok_F0", "tok_ENERGY", "tok_RATE", "tok_PAUSE"]
+    df_train = pd.DataFrame(rng_rows, columns=columns)
+    df_val = df_train.copy()
+
+    report = run_decomposition(df_train, df_val, KG, n_boot=20, seed=2026)
+
+    for level in ("C16", "C4", "infer"):
+        assert 0.0 <= report["ua_train"][level] <= 1.0
+        assert 0.0 <= report["ua_val"][level] <= 1.0
+
+    assert isinstance(report["c4_confusion_val"], dict)
+    assert all(isinstance(k, str) for k in report["c4_confusion_val"])
+    json.dumps(report, default=str)  # phải JSON-hoá được như scripts/run_viec3.py làm

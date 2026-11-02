@@ -27,16 +27,23 @@ _C4_REPRESENTATIVE = {
 
 
 def cells_c16(tokens: pd.DataFrame) -> pd.Series:
-    """Ô C16 = tuple (tok_F0, tok_ENERGY, tok_RATE, tok_PAUSE)."""
-    arr = tokens[DIMENSIONS].astype(int).to_numpy()
+    """Ô C16 = tuple (tok_F0, tok_ENERGY, tok_RATE, tok_PAUSE).
+
+    Ép sang kiểu Python gốc (.tolist()) — numpy >=2.0 đổi repr scalar thành
+    "np.int64(0)", làm str(tuple) (vd khi JSON-hoá ô làm khoá) ra dạng xấu.
+    """
+    arr = tokens[DIMENSIONS].astype(int).to_numpy().tolist()
     return pd.Series([tuple(row) for row in arr], index=tokens.index)
 
 
 def cells_c4(tokens: pd.DataFrame) -> pd.Series:
-    """Ô C4 = (AROUSAL, tok_PAUSE). AROUSAL=HIGH nếu >=2/3 trong {F0,ENERGY,RATE} =1 (R_AROUSAL_HIGH)."""
+    """Ô C4 = (AROUSAL, tok_PAUSE). AROUSAL=HIGH nếu >=2/3 trong {F0,ENERGY,RATE} =1 (R_AROUSAL_HIGH).
+
+    Ép sang kiểu Python gốc (.tolist()) — cùng lý do với cells_c16.
+    """
     arousal_high = tokens[["F0", "ENERGY", "RATE"]].astype(int).sum(axis=1) >= 2
-    arousal_label = np.where(arousal_high, "HIGH", "LOW")
-    pause = tokens["PAUSE"].astype(int).to_numpy()
+    arousal_label = np.where(arousal_high, "HIGH", "LOW").tolist()
+    pause = tokens["PAUSE"].astype(int).to_numpy().tolist()
     return pd.Series(list(zip(arousal_label, pause)), index=tokens.index)
 
 
@@ -192,7 +199,10 @@ def run_decomposition(
     pred_c16_val, pred_c4_val, pred_infer_val = _predict(tokens_val)
 
     c4_cells_val = cells_c4(tokens_val)
-    confusion_df = pd.crosstab(c4_cells_val, labels_val)
+    # pd.crosstab không xử lý đúng Series có giá trị là tuple (nhầm với list
+    # mảng cho MultiIndex, raise TypeError khi làm index + columns nội bộ) ->
+    # chuyển ô C4 sang str trước khi đưa vào crosstab.
+    confusion_df = pd.crosstab(c4_cells_val.map(str), labels_val)
     c4_confusion_val = {str(idx): row.to_dict() for idx, row in confusion_df.iterrows()}
 
     eval_df = df_val.copy()
