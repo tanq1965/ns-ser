@@ -73,7 +73,7 @@
     khớp 100%; 2.007 câu dư, trong đó 1.939 câu là `xxx`; trên 5.531 câu chuẩn
     nhãn lệch 20 câu (0,4%).
 - **Hệ quả:** hai hiện vật trên chỉ là thăm dò, không dùng cho kết quả của đề
-  tài; ngưỡng fit lại trên 3.552 câu train (xem entry adapter).
+  tài; ngưỡng fit lại trên 3.553 câu train (xem entry adapter).
 
 ## 2026-11-01 — Ghi nhận các lần tính kết quả trên tập test
 - MELD test, 28/9 và 29/9 (trước prereg 3/10): tính accuracy/macro-F1,
@@ -115,7 +115,7 @@
   không dùng `train_features.jsonl` cũ (lọc theo nhãn Kaggle, có thể thiếu
   câu train). Không sửa hàm trích (kể cả PAUSE và sentinel F0 = 0); mọi thay
   đổi cách đo phải qua entry riêng, chỉ dựa trên train.
-- Ngưỡng: `fit_thresholds` của module perception, chỉ trên 3.552 câu train;
+- Ngưỡng: `fit_thresholds` của module perception, chỉ trên 3.553 câu train;
   `predict_concepts` luôn nhận ngưỡng tường minh.
 - Chỉ sinh bảng train và val; không sinh bảng test tới lần so sánh cuối.
 - Adapter phát triển trên nhánh cục bộ `tmp/integrate` = `feat/tan-iemocap-eval` + merge
