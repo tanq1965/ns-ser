@@ -1,0 +1,9 @@
+# label_source: metadata.csv
+f0_mean: 163.64049105233298
+energy_mean: 0.013001449406147003
+speaking_rate: 0.8474576271186441
+pause_ratio: 0.1532934131736527
+dataset: IEMOCAP
+split: train
+n_samples: 3553
+fitted_at: '2026-11-02'
