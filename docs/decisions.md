@@ -168,3 +168,15 @@
 - PAUSE: chưa quyết hướng xử lý (prereg không quy định); sẽ quyết ở entry
   riêng, tiêu chí ghi trước khi thử cách đo mới.
 - Chưa thay đổi cách đo hay ngưỡng nào.
+
+## 2026-11-02 — Việc 3: chi tiết thực hiện phân rã và quy tắc 5 fold
+- Ô C4 rỗng trên tập fit: gán cảm xúc mà infer() gán cho ô đó. Ô C16 rỗng:
+  theo ô C4 chứa nó (D6).
+- Hoà điểm khi chọn lớp cho ô: thứ tự cố định ANGER < HAPPY < NEUTRAL < SAD.
+- Phân rã: fit bảng ánh xạ trên train, đánh giá trên val; báo kèm UA trên
+  train để kiểm tính chất C16 ≥ C4 ≥ infer() (hai bất đẳng thức này đúng do
+  cấu trúc trên tập fit, theo D6 — xem spec mục nguồn tài liệu).
+- 5 fold [X]: xáo danh sách dialog_id của train bằng seed 2026, chia 5 nhóm
+  gần bằng nhau. Áp cho F0 và ENERGY (hai chiều kích hoạt [X]).
+- Chạy trên token hiện tại, ghi là kết quả v1. Khi RATE/PAUSE được thay
+  (prereg dòng 191), chạy lại cả phân rã và quy tắc 5 fold.
