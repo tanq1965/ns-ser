@@ -69,6 +69,7 @@ def run_part_a_iemocap(config: dict, root: Path, final_comparison: bool = False)
         frame_period_s=config["frame_period_s"],
         internal_pause_min_s=config["internal_pause_min_s"],
         final_comparison=final_comparison,
+        splits=("train",),
     )
 
     out_path = REPO_ROOT / config["iemocap"]["p1_groundtruth_out"]
