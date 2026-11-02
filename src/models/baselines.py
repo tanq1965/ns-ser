@@ -111,7 +111,7 @@ def load_model(path: str) -> Pipeline:
     return joblib.load(path)
 
 
-def xend_to_end_predict(audio_path: str, model: Optional[Pipeline] = None) -> EmotionPrediction:
+def end_to_end_predict(audio_path: str, model: Optional[Pipeline] = None) -> EmotionPrediction:
     """Contract src/models (docs/module_interfaces.md). `model=None` load checkpoint đã freeze
     từ `_DEFAULT_END_TO_END_PATH` — cùng kwarg-optional pattern với perception.predict_concepts."""
     if model is None:
