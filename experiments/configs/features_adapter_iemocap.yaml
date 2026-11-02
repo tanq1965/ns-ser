@@ -1,0 +1,13 @@
+# Adapter đặc trưng IEMOCAP (docs/specs/spec_features_adapter.md).
+expected_n_train: 3553
+
+metadata_path: data/iemocap/metadata.csv
+iemocap_root_fallback: data/raw/IEMOCAP_full_release_withoutVideos/IEMOCAP_full_release
+
+out_train_path: data/iemocap/features_train.csv
+out_val_path: data/iemocap/features_val.csv
+
+thresholds_path: experiments/configs/perception_thresholds_iemocap_official.yaml
+cache_dir: data/iemocap/cache
+
+max_error_rate: 0.01
