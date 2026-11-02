@@ -189,6 +189,9 @@ def run_part_d(features_df: pd.DataFrame, dataset: str, groundtruth_path: Path) 
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--parts", default="A", help='vd "A" hoặc "A,B,C,D"')
     parser.add_argument("--fake", action="store_true", help="Dùng bảng đặc trưng giả, bỏ gate prereg")
