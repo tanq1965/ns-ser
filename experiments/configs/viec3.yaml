@@ -1,0 +1,8 @@
+seed: 2026
+n_bootstrap: 1000
+n_folds: 5
+kg_path: knowledge
+
+iemocap:
+  features_train_path: data/iemocap/features_train.csv
+  features_val_path: data/iemocap/features_val.csv
