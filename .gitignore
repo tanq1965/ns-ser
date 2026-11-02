@@ -2,6 +2,8 @@ data/raw/
 data/processed/
 data/iemocap/
 data/meld/
+data/IEMOCAP/
+data/MELD/
 *.wav
 *.avi
 

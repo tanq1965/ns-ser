@@ -8,3 +8,8 @@ pandas==2.3.0
 numpy==2.1.3
 scipy==1.15.3
 pronouncing==0.3.0
+
+# src/perception (docs/speech_to_concept_prototype.md)
+scikit-learn==1.6.1   # perception: chỉ dùng cho metrics, không train classifier. src/models: MLPClassifier cho 2 baseline.
+matplotlib==3.9.2
+joblib==1.5.0          # src/models — serialize MLPClassifier checkpoint

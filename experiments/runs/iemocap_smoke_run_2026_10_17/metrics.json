@@ -1,0 +1,218 @@
+{
+  "dataset": "IEMOCAP",
+  "config": {
+    "threshold_fit": "median tren train (fit_thresholds mac dinh, CHUA tune)",
+    "min_matches": "mac dinh trong knowledge/rules/*.yaml (khong doi)",
+    "swap_happy_anger_pause_hypothesis": false,
+    "run_at": "2026-10-17",
+    "note": "Smoke run dau tien IEMOCAP - xac nhan pipeline chay sach tren dataset moi + doi chieu majority-class baseline ngay tu dau. Chua co buoc coordinate-ascent tuning nhu meld_tuned_run vi IEMOCAP chi co train/test theo Session (khong co dev split rieng - data/DATA_CARD.md)."
+  },
+  "thresholds": {
+    "f0_mean": 162.76729788381786,
+    "energy_mean": 0.013262930326163769,
+    "speaking_rate": 0.8355745880878398,
+    "pause_ratio": 0.15323943661971834,
+    "dataset": "IEMOCAP",
+    "split": "train",
+    "n_samples": 5911,
+    "fitted_at": "2026-10-17"
+  },
+  "baseline_comparison": [
+    {
+      "config": "majority-class ('HAPPY')",
+      "train_acc": 0.35577736423616985,
+      "train_macro_f1": null,
+      "test_acc": 0.3889230769230769,
+      "test_macro_f1": null
+    },
+    {
+      "config": "rule-based (median threshold, rule set goc, khong tune)",
+      "train_acc": 0.30722381999661647,
+      "train_macro_f1": 0.2915280919370573,
+      "test_acc": 0.296,
+      "test_macro_f1": 0.27834569130285886
+    }
+  ],
+  "splits": {
+    "train": {
+      "n_samples": 5911,
+      "n_feature_errors": 0,
+      "n_reasoning_errors": 0,
+      "accuracy": 0.30722381999661647,
+      "macro_f1": 0.2915280919370573,
+      "no_match_rate": 0.0,
+      "labels": [
+        "ANGER",
+        "HAPPY",
+        "NEUTRAL",
+        "SAD"
+      ],
+      "confusion_matrix": [
+        [
+          386,
+          668,
+          307,
+          251
+        ],
+        [
+          430,
+          724,
+          497,
+          452
+        ],
+        [
+          221,
+          274,
+          521,
+          330
+        ],
+        [
+          56,
+          72,
+          537,
+          185
+        ]
+      ],
+      "classification_report": {
+        "ANGER": {
+          "precision": 0.35315645013723695,
+          "recall": 0.23945409429280398,
+          "f1-score": 0.28539741219963033,
+          "support": 1612.0
+        },
+        "HAPPY": {
+          "precision": 0.41657077100115075,
+          "recall": 0.34427009034712314,
+          "f1-score": 0.3769851601145535,
+          "support": 2103.0
+        },
+        "NEUTRAL": {
+          "precision": 0.2798066595059076,
+          "recall": 0.387072808320951,
+          "f1-score": 0.3248129675810474,
+          "support": 1346.0
+        },
+        "SAD": {
+          "precision": 0.15188834154351397,
+          "recall": 0.21764705882352942,
+          "f1-score": 0.17891682785299806,
+          "support": 850.0
+        },
+        "accuracy": 0.30722381999661647,
+        "macro avg": {
+          "precision": 0.3003555555469523,
+          "recall": 0.29711101294610187,
+          "f1-score": 0.2915280919370573,
+          "support": 5911.0
+        },
+        "weighted avg": {
+          "precision": 0.33007297970624,
+          "recall": 0.30722381999661647,
+          "f1-score": 0.3116457415371085,
+          "support": 5911.0
+        }
+      },
+      "concept_token_distribution": {
+        "F0_LOW": 2955,
+        "ENERGY_LOW": 2955,
+        "RATE_FAST": 2956,
+        "PAUSE_SHORT": 2955,
+        "RATE_SLOW": 2955,
+        "F0_HIGH": 2956,
+        "PAUSE_LONG": 2956,
+        "ENERGY_HIGH": 2956
+      },
+      "avg_trace_length": 2.0
+    },
+    "test": {
+      "n_samples": 1625,
+      "n_feature_errors": 0,
+      "n_reasoning_errors": 0,
+      "accuracy": 0.296,
+      "macro_f1": 0.27834569130285886,
+      "no_match_rate": 0.0,
+      "labels": [
+        "ANGER",
+        "HAPPY",
+        "NEUTRAL",
+        "SAD"
+      ],
+      "confusion_matrix": [
+        [
+          88,
+          153,
+          62,
+          48
+        ],
+        [
+          145,
+          210,
+          151,
+          126
+        ],
+        [
+          56,
+          85,
+          133,
+          121
+        ],
+        [
+          22,
+          32,
+          143,
+          50
+        ]
+      ],
+      "classification_report": {
+        "ANGER": {
+          "precision": 0.2829581993569132,
+          "recall": 0.25071225071225073,
+          "f1-score": 0.26586102719033233,
+          "support": 351.0
+        },
+        "HAPPY": {
+          "precision": 0.4375,
+          "recall": 0.3322784810126582,
+          "f1-score": 0.3776978417266187,
+          "support": 632.0
+        },
+        "NEUTRAL": {
+          "precision": 0.2719836400817996,
+          "recall": 0.3367088607594937,
+          "f1-score": 0.3009049773755656,
+          "support": 395.0
+        },
+        "SAD": {
+          "precision": 0.14492753623188406,
+          "recall": 0.20242914979757085,
+          "f1-score": 0.16891891891891891,
+          "support": 247.0
+        },
+        "accuracy": 0.296,
+        "macro avg": {
+          "precision": 0.28434234391764923,
+          "recall": 0.28053218557049336,
+          "f1-score": 0.27834569130285886,
+          "support": 1625.0
+        },
+        "weighted avg": {
+          "precision": 0.3194147490805309,
+          "recall": 0.296,
+          "f1-score": 0.30314012033929294,
+          "support": 1625.0
+        }
+      },
+      "concept_token_distribution": {
+        "F0_HIGH": 847,
+        "ENERGY_HIGH": 694,
+        "RATE_FAST": 940,
+        "PAUSE_SHORT": 800,
+        "F0_LOW": 778,
+        "ENERGY_LOW": 931,
+        "RATE_SLOW": 685,
+        "PAUSE_LONG": 825
+      },
+      "avg_trace_length": 2.0
+    }
+  }
+}
