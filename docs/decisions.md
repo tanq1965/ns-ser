@@ -139,3 +139,32 @@
   chính là IEMOCAP.
 - Phần còn lại của Việc 2 (P3, P1-RATE, so PAUSE với forced alignment) chạy
   trên bảng đặc trưng train do adapter sinh ra.
+
+## 2026-11-02 — Kết quả Việc 2 trên IEMOCAP train
+- Run `experiments/runs/run_20261102T024303Z/viec2.json`, bảng
+  `data/iemocap/features_train.csv` (3.553 câu, ngưỡng
+  `perception_thresholds_iemocap_official.yaml`). Part D: n = 3.552 (1 câu
+  train thiếu alignment).
+- P3/C2 (Cramér's V hiệu chỉnh, CI bootstrap theo dialog_id):
+  tok_F0 × speaker 0,514 [0,469; 0,571]; tok_ENERGY × speaker 0,319
+  [0,238; 0,430]; tok_RATE × speaker 0,089; tok_PAUSE × speaker 0,085;
+  tok_F0 × giới tính 0,486 [0,431; 0,542] → **[X] kích hoạt cho F0 và ENERGY**.
+- C3 (Spearman): RATE–PAUSE −0,072; ENERGY–PAUSE 0,358; F0–ENERGY 0,508.
+- [P1-RATE]: ρ(speaking_rate, syl_rate_total) = −0,061 [−0,097; −0,022]
+  → **không đạt** (ngưỡng 0,30).
+- PAUSE (chỉ mô tả, prereg không đặt ngưỡng): ρ(pause_ratio, sil_ratio_all)
+  = −0,369 [−0,438; −0,297]; ρ(pause_ratio, sil_ratio_internal) = 0,149
+  [0,106; 0,191].
+- K5: 55/3.553 câu f0_mean = 0 (cũng chính là các câu voiced_segment_count = 0):
+  NEUTRAL 30, HAPPY 14, ANGER 9, SAD 2; trung vị thời lượng 1,44 s (toàn
+  train 3,65 s).
+- Kiểm đáp án P1 bằng tay trên 6 câu: sil_ratio_all/internal khớp 6/6; số
+  âm tiết .syseg khớp 5/6, lệch 1 câu do giảm âm khi nói ("was" không có
+  nguyên âm riêng), không phải lỗi code.
+- Hệ quả theo prereg: (1) [X]: chạy quy tắc chấp nhận 5 fold (prereg dòng
+  62–71) cho F0 và ENERGY; (2) RATE đánh dấu "không đạt L1"; định nghĩa
+  thay thế quyết ở entry riêng, fit trên train, rồi chạy lại P2–P5 (prereg
+  dòng 191).
+- PAUSE: chưa quyết hướng xử lý (prereg không quy định); sẽ quyết ở entry
+  riêng, tiêu chí ghi trước khi thử cách đo mới.
+- Chưa thay đổi cách đo hay ngưỡng nào.
