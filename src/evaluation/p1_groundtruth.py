@@ -38,22 +38,27 @@ def iemocap_p1_groundtruth(
     frame_period_s: float = 0.01,
     internal_pause_min_s: float = 0.15,
     final_comparison: bool = False,
+    splits: tuple = ("train",),
 ) -> pd.DataFrame:
     """A1: đáp án P1 từ forced alignment IEMOCAP.
 
-    Chỉ lấy câu split=="train" và has_alignment=True. Cột:
-    n_syllables, syl_rate_total, sil_ratio_all, sil_ratio_internal,
-    n_internal_pauses (chỉ để mô tả).
+    Chỉ lấy câu split ở trong `splits` (mặc định chỉ "train") và
+    has_alignment=True. Cột: n_syllables, syl_rate_total, sil_ratio_all,
+    sil_ratio_internal, n_internal_pauses (chỉ để mô tả).
 
-    Gọi check_test_seal(split, final_comparison) cho mọi giá trị split có
-    trong `metadata` (như evaluation.features.load_feature_table) trước khi
-    lọc — raise RuntimeError nếu có split=="test" và final_comparison=False.
+    Gọi check_test_seal(split, final_comparison) cho TỪNG split trong
+    `splits` (split được yêu cầu xử lý) — KHÔNG cho các giá trị split có
+    trong `metadata`. `metadata.csv` thật luôn có split=="test" (Session 5),
+    nên lặp theo mọi split có trong metadata khiến mọi lời gọi đều raise, kể
+    cả khi chỉ xử lý train (xem docs/decisions.md — phát hiện khi kiểm
+    scripts/run_viec2.py Part A). Raise RuntimeError nếu "test" ∈ splits và
+    final_comparison=False.
     """
-    for split_value in sorted(metadata["split"].dropna().unique()):
+    for split_value in splits:
         check_test_seal(split_value, final_comparison=final_comparison)
 
     root = Path(root)
-    subset = metadata[(metadata["split"] == "train") & metadata["has_alignment"]]
+    subset = metadata[metadata["split"].isin(splits) & metadata["has_alignment"]]
 
     records = []
     for row in subset.itertuples():

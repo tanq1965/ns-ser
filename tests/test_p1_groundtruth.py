@@ -120,26 +120,7 @@ def test_iemocap_p1_groundtruth_computes_expected_columns(tmp_path):
     assert row["n_internal_pauses"] == 1
 
 
-def test_iemocap_p1_groundtruth_blocks_test_split_without_final_comparison(tmp_path):
-    root = tmp_path  
-    metadata = pd.DataFrame(
-        [
-            {
-                "session": 5,
-                "dialog_id": "FakeDialogTest",
-                "audio_id": "FakeTestUtt",
-                "duration_wav": 1.0,
-                "split": "test",
-                "has_alignment": True,
-            },
-        ]
-    )
-
-    with pytest.raises(RuntimeError):
-        iemocap_p1_groundtruth(metadata, root)
-
-
-def test_iemocap_p1_groundtruth_allows_test_split_with_final_comparison(tmp_path):
+def test_iemocap_p1_groundtruth_only_checks_requested_splits(tmp_path):
     root = tmp_path
     fa_dir = root / "Session1" / "sentences" / "ForcedAlignment" / "FakeDialog"
     fa_dir.mkdir(parents=True)
@@ -160,8 +141,17 @@ def test_iemocap_p1_groundtruth_allows_test_split_with_final_comparison(tmp_path
                 "has_alignment": True,
             },
             {
-                # Chỉ để kiểm tra check_test_seal không raise; split=="train" filter nội bộ
-                # loại dòng này khỏi xử lý nên không cần file alignment thật cho nó.
+                "session": 1,
+                "dialog_id": "FakeDialog",
+                "audio_id": "FakeVal",
+                "duration_wav": 1.0,
+                "split": "val",
+                "has_alignment": True,
+            },
+            {
+                # split="test" co mat trong metadata (nhu metadata.csv thuc) nhung
+                # KHONG nam trong splits=("train",) duoc yeu cau -> khong bi
+                # check_test_seal kiem, khong bi trich (dung hanh vi da sua).
                 "session": 5,
                 "dialog_id": "FakeDialogTest",
                 "audio_id": "FakeTestUtt",
@@ -172,6 +162,53 @@ def test_iemocap_p1_groundtruth_allows_test_split_with_final_comparison(tmp_path
         ]
     )
 
-    result = iemocap_p1_groundtruth(metadata, root, final_comparison=True)
+    result = iemocap_p1_groundtruth(metadata, root, splits=("train",))
 
     assert list(result["audio_id"]) == ["FakeUtt"]
+
+
+def test_iemocap_p1_groundtruth_blocks_requested_test_split_without_final_comparison(tmp_path):
+    root = tmp_path
+    metadata = pd.DataFrame(
+        [
+            {
+                "session": 5,
+                "dialog_id": "FakeDialogTest",
+                "audio_id": "FakeTestUtt",
+                "duration_wav": 1.0,
+                "split": "test",
+                "has_alignment": True,
+            },
+        ]
+    )
+
+    with pytest.raises(RuntimeError):
+        iemocap_p1_groundtruth(metadata, root, splits=("test",))
+
+
+def test_iemocap_p1_groundtruth_allows_requested_test_split_with_final_comparison(tmp_path):
+    root = tmp_path  # Van la thu muc gia trong tmp_path, khong phai IEMOCAP_ROOT/data/raw thuc.
+    fa_dir = root / "Session5" / "sentences" / "ForcedAlignment" / "FakeDialogTest"
+    fa_dir.mkdir(parents=True)
+    _write(fa_dir / "FakeTestUtt.syseg", "  SFrm  EFrm Syllable\n    10    20 AX\n")
+    _write(
+        fa_dir / "FakeTestUtt.phseg",
+        "\t SFrm  EFrm   SegAScr Phone\n\t    0     9      100 SIL\n\t   10    19      200 AX\n",
+    )
+
+    metadata = pd.DataFrame(
+        [
+            {
+                "session": 5,
+                "dialog_id": "FakeDialogTest",
+                "audio_id": "FakeTestUtt",
+                "duration_wav": 1.0,
+                "split": "test",
+                "has_alignment": True,
+            },
+        ]
+    )
+
+    result = iemocap_p1_groundtruth(metadata, root, splits=("test",), final_comparison=True)
+
+    assert list(result["audio_id"]) == ["FakeTestUtt"]
