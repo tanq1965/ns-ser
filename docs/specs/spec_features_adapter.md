@@ -3,7 +3,7 @@
 Căn cứ: entry `docs/decisions.md` "2026-11-01 — Adapter đặc trưng IEMOCAP và
 nhánh tích hợp tạm". Chạy trên nhánh `tmp/integrate` (không push, không vào
 `main`). Mục tiêu: sinh `data/iemocap/features_train.csv` và
-`features_val.csv` đúng hợp đồng bảng `docs/spec_viec2_K_P3_P1rate.md` mục 1,
+`features_val.csv` đúng hợp đồng bảng `docs/specs/spec_viec2_K_P3_P1rate.md` mục 1,
 dùng trực tiếp hàm của module perception (nhánh
 `feat/perception-iemocap-pipeline`).
 
@@ -145,7 +145,7 @@ cho cả hai).
 2 file: `data/iemocap/features_train.csv`, `data/iemocap/features_val.csv`
 (đường dẫn khớp sẵn với `experiments/configs/viec2.yaml` mục
 `iemocap.features_train_path`). Đúng cột hợp đồng
-`docs/spec_viec2_K_P3_P1rate.md` mục 1, cũng là `REQUIRED_COLUMNS` của
+`docs/specs/spec_viec2_K_P3_P1rate.md` mục 1, cũng là `REQUIRED_COLUMNS` của
 `src/evaluation/features.py:15-34`:
 
 | Cột | Nguồn |

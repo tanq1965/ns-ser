@@ -42,6 +42,9 @@ def resolve_iemocap_root(config: dict) -> Path:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default=str(DEFAULT_CONFIG_PATH))
     parser.add_argument("--splits", default="train,val", help='vd "train,val" hoặc "val"')
