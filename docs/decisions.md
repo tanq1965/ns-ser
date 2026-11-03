@@ -180,3 +180,28 @@
   gần bằng nhau. Áp cho F0 và ENERGY (hai chiều kích hoạt [X]).
 - Chạy trên token hiện tại, ghi là kết quả v1. Khi RATE/PAUSE được thay
   (prereg dòng 191), chạy lại cả phân rã và quy tắc 5 fold.
+
+## 2026-11-02 — Kết quả Việc 3 (v1) trên IEMOCAP train/val
+- Run `experiments/runs/run_20261102T113724Z/viec3.json`. Kiểm nhất quán
+  token: 4/4 cột khớp 100% (3.553 dòng train).
+- UA trên val: C16 0,454; C4 0,420; infer() 0,316 (train: 0,439; 0,407;
+  0,312). No-match: 0.
+- Δ1 = C16 − C4 (val) = 0,034 [−0,013; 0,070]; Δ2 = C4 − infer() = 0,105
+  [0,031; 0,165] (CI bootstrap theo cặp, cụm dialog_id).
+- Recall val (C16 / C4 / infer): ANGER 0,690 / 0,756 / 0,294; HAPPY
+  0,078 / 0 / 0,348; NEUTRAL 0,134 / 0,230 / 0,414; SAD 0,913 / 0,694 / 0,206.
+- Ánh xạ C4 fit trên train: (HIGH, SHORT) → ANGER; (HIGH, LONG) → ANGER;
+  (LOW, SHORT) → SAD; (LOW, LONG) → NEUTRAL. Rule set gán: ANGER, HAPPY,
+  NEUTRAL, SAD tương ứng. Hai ô LOW có nhãn đảo so với rule; ô (HIGH, LONG)
+  của R_HAPPY được dữ liệu gán ANGER.
+- 5 fold [X] (F0, ENERGY), UA(i) / UA(ii) fold 1–5: 0,389 / 0,453;
+  0,402 / 0,425; 0,437 / 0,440; 0,410 / 0,444; 0,468 / 0,450. (ii) thắng
+  4/5, chênh trung bình +0,021 → theo quy tắc prereg: chọn (ii). Chưa áp dụng.
+- Giả thuyết, chưa kiểm: nhãn đảo ở hai ô LOW khớp với kết quả Việc 2
+  (pause_ratio tương quan âm với tỉ lệ im lặng thật), tức token PAUSE_LONG
+  trên dữ liệu này gần với "ít im lặng".
+- Hệ quả: (1) [X]: nếu giữ nguyên RATE/PAUSE thì áp dụng (ii) theo prereg
+  bước 5 (token v2, chạy lại P2–P5, trên test báo cả v1 và v2); nếu RATE/PAUSE
+  được thay thì chạy lại 5 fold trên đặc trưng mới và quyết theo lần chạy đó.
+  (2) Không chỉnh rule set theo bảng ánh xạ này trước khi có quyết định về
+  PAUSE; rule set v2 (Tuần 10–11) chỉ dựa trên train.
