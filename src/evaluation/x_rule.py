@@ -18,7 +18,7 @@ from evaluation.decomposition import (
 from knowledge.kg import KnowledgeGraph
 
 # Chiều -> cột đặc trưng gốc dùng để tính ngưỡng/token (khớp hợp đồng mục 1
-# docs/spec_viec2_K_P3_P1rate.md: tok_F0<-f0_mean, tok_ENERGY<-energy_mean,
+# docs/specs/spec_viec2_K_P3_P1rate.md: tok_F0<-f0_mean, tok_ENERGY<-energy_mean,
 # tok_RATE<-speaking_rate, tok_PAUSE<-pause_ratio).
 DIMENSION_TO_RAW_COL = {"F0": "f0_mean", "ENERGY": "energy_mean", "RATE": "speaking_rate", "PAUSE": "pause_ratio"}
 DIMENSION_TO_TOK_COL = {"F0": "tok_F0", "ENERGY": "tok_ENERGY", "RATE": "tok_RATE", "PAUSE": "tok_PAUSE"}

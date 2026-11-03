@@ -1,4 +1,4 @@
-"""Safeguard niêm phong test set (docs/spec_iemocap_prep.md mục 3)."""
+"""Safeguard niêm phong test set (docs/specs/spec_iemocap_prep.md mục 3)."""
 
 
 def check_test_seal(split: str, final_comparison: bool = False) -> None:

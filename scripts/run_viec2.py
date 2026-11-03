@@ -1,4 +1,4 @@
-"""Orchestrator Việc 2 (docs/spec_viec2_K_P3_P1rate.md).
+"""Orchestrator Việc 2 (docs/specs/spec_viec2_K_P3_P1rate.md).
 
 --parts A       (mặc định): chỉ Phần A (đáp án P1), không cần gate prereg.
 --parts A,B,C,D : thêm K1-K5/P3/[P1-RATE]. Cần --fake (bảng giả, bỏ gate)
@@ -123,7 +123,7 @@ def run_part_a_meld(config: dict) -> dict | None:
 
 
 def run_part_b(features_df: pd.DataFrame, metadata_ids: list) -> dict:
-    """K1-K5 (docs/spec_viec2_K_P3_P1rate.md Phần B)."""
+    """K1-K5 (docs/specs/spec_viec2_K_P3_P1rate.md Phần B)."""
     report: dict = {}
 
     grep_hits = grep_patterns(
@@ -157,7 +157,7 @@ def run_part_b(features_df: pd.DataFrame, metadata_ids: list) -> dict:
 
 
 def run_part_c(features_df: pd.DataFrame, dataset: str, n_boot: int, seed: int, activation_threshold: float) -> dict:
-    """P3 (docs/spec_viec2_K_P3_P1rate.md Phần C)."""
+    """P3 (docs/specs/spec_viec2_K_P3_P1rate.md Phần C)."""
     df = filter_meld_main_characters(features_df) if dataset == "MELD" else features_df
 
     c2 = c2_association_table(df, n_boot=n_boot, seed=seed, activation_threshold=activation_threshold)
@@ -174,7 +174,7 @@ def run_part_c(features_df: pd.DataFrame, dataset: str, n_boot: int, seed: int, 
 
 
 def run_part_d(features_df: pd.DataFrame, dataset: str, groundtruth_path: Path) -> dict | None:
-    """[P1-RATE] (docs/spec_viec2_K_P3_P1rate.md Phần D)."""
+    """[P1-RATE] (docs/specs/spec_viec2_K_P3_P1rate.md Phần D)."""
     if not groundtruth_path.exists():
         print(f"[Phần D] BỎ QUA ({dataset}): không có {groundtruth_path}.")
         return None

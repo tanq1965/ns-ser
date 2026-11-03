@@ -1,4 +1,4 @@
-"""Phần B — K1-K5 (docs/spec_viec2_K_P3_P1rate.md).
+"""Phần B — K1-K5 (docs/specs/spec_viec2_K_P3_P1rate.md).
 """
 
 from __future__ import annotations

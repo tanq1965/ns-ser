@@ -205,3 +205,8 @@
   được thay thì chạy lại 5 fold trên đặc trưng mới và quyết theo lần chạy đó.
   (2) Không chỉnh rule set theo bảng ánh xạ này trước khi có quyết định về
   PAUSE; rule set v2 (Tuần 10–11) chỉ dựa trên train.
+
+## 2026-11-03 — Gom spec vào docs/specs/
+- docs/spec_iemocap_prep.md và docs/spec_viec2_K_P3_P1rate.md chuyển vào
+  docs/specs/ (git mv). Các entry cũ giữ đường dẫn cũ; file prereg không
+  đổi chỗ vì prereg_gate kiểm đúng đường dẫn đó.

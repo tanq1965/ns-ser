@@ -1,5 +1,5 @@
 """Script: lấy nhãn IEMOCAP + chia split + kiểm tra forced-alignment
-(docs/spec_iemocap_prep.md mục 2-4). Chỉ đọc dữ liệu IEMOCAP.
+(docs/specs/spec_iemocap_prep.md mục 2-4). Chỉ đọc dữ liệu IEMOCAP.
 """
 
 from __future__ import annotations

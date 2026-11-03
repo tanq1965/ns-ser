@@ -3,7 +3,7 @@
 ## Dataset chính: IEMOCAP
 - Nguồn: bản phát hành chính thức của USC SAIL (`IEMOCAP_full_release_withoutVideos`). Ngày tải: CHƯA GHI NHẬN — cần bổ sung thủ công nếu dùng cho báo cáo chính thức. KHÔNG phân phối lại audio/transcript/nhãn/alignment dưới bất kỳ hình thức nào (license USC SAIL).
 - Class subset: 4-class (ANGER, HAPPY, SAD, NEUTRAL), ánh xạ theo `[CLASS-MAP]` (`docs/decisions_2026-10-03_prereg.md`): neu→NEUTRAL, hap/exc→HAPPY, ang→ANGER, sad→SAD; các nhãn khác (xxx, oth, fru, sur, fea, dis, …) bị loại khỏi tập 4-lớp nhưng vẫn giữ dòng trong `metadata.csv` (`emotion_4class` để trống).
-- Số liệu thật (chạy `scripts/build_iemocap_metadata.py`, 6 kiểm tra mục 2 `docs/spec_iemocap_prep.md` đều đạt — xem `docs/decisions.md` entry tương ứng):
+- Số liệu thật (chạy `scripts/build_iemocap_metadata.py`, 6 kiểm tra mục 2 `docs/specs/spec_iemocap_prep.md` đều đạt — xem `docs/decisions.md` entry tương ứng):
   - Tổng số dòng nhãn: 10.039 (khớp đúng số file wav trên đĩa, không lệch chiều nào).
   - Số câu 4-lớp: **5.531** (khớp quy ước Ma et al., 2023).
   - 10 speaker (`Ses0{1-5}_{F,M}`), mỗi speaker đúng 1 session.
