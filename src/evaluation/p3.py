@@ -1,5 +1,5 @@
 """Phần C — P3: Cramér's V (C1/C2) + ma trận Spearman mô tả (C3)
-(docs/spec_viec2_K_P3_P1rate.md, docs/decisions_2026-10-03_prereg.md [X]).
+(docs/specs/spec_viec2_K_P3_P1rate.md, docs/decisions_2026-10-03_prereg.md [X]).
 """
 
 from __future__ import annotations

@@ -139,3 +139,74 @@
   chính là IEMOCAP.
 - Phần còn lại của Việc 2 (P3, P1-RATE, so PAUSE với forced alignment) chạy
   trên bảng đặc trưng train do adapter sinh ra.
+
+## 2026-11-02 — Kết quả Việc 2 trên IEMOCAP train
+- Run `experiments/runs/run_20261102T024303Z/viec2.json`, bảng
+  `data/iemocap/features_train.csv` (3.553 câu, ngưỡng
+  `perception_thresholds_iemocap_official.yaml`). Part D: n = 3.552 (1 câu
+  train thiếu alignment).
+- P3/C2 (Cramér's V hiệu chỉnh, CI bootstrap theo dialog_id):
+  tok_F0 × speaker 0,514 [0,469; 0,571]; tok_ENERGY × speaker 0,319
+  [0,238; 0,430]; tok_RATE × speaker 0,089; tok_PAUSE × speaker 0,085;
+  tok_F0 × giới tính 0,486 [0,431; 0,542] → **[X] kích hoạt cho F0 và ENERGY**.
+- C3 (Spearman): RATE–PAUSE −0,072; ENERGY–PAUSE 0,358; F0–ENERGY 0,508.
+- [P1-RATE]: ρ(speaking_rate, syl_rate_total) = −0,061 [−0,097; −0,022]
+  → **không đạt** (ngưỡng 0,30).
+- PAUSE (chỉ mô tả, prereg không đặt ngưỡng): ρ(pause_ratio, sil_ratio_all)
+  = −0,369 [−0,438; −0,297]; ρ(pause_ratio, sil_ratio_internal) = 0,149
+  [0,106; 0,191].
+- K5: 55/3.553 câu f0_mean = 0 (cũng chính là các câu voiced_segment_count = 0):
+  NEUTRAL 30, HAPPY 14, ANGER 9, SAD 2; trung vị thời lượng 1,44 s (toàn
+  train 3,65 s).
+- Kiểm đáp án P1 bằng tay trên 6 câu: sil_ratio_all/internal khớp 6/6; số
+  âm tiết .syseg khớp 5/6, lệch 1 câu do giảm âm khi nói ("was" không có
+  nguyên âm riêng), không phải lỗi code.
+- Hệ quả theo prereg: (1) [X]: chạy quy tắc chấp nhận 5 fold (prereg dòng
+  62–71) cho F0 và ENERGY; (2) RATE đánh dấu "không đạt L1"; định nghĩa
+  thay thế quyết ở entry riêng, fit trên train, rồi chạy lại P2–P5 (prereg
+  dòng 191).
+- PAUSE: chưa quyết hướng xử lý (prereg không quy định); sẽ quyết ở entry
+  riêng, tiêu chí ghi trước khi thử cách đo mới.
+- Chưa thay đổi cách đo hay ngưỡng nào.
+
+## 2026-11-02 — Việc 3: chi tiết thực hiện phân rã và quy tắc 5 fold
+- Ô C4 rỗng trên tập fit: gán cảm xúc mà infer() gán cho ô đó. Ô C16 rỗng:
+  theo ô C4 chứa nó (D6).
+- Hoà điểm khi chọn lớp cho ô: thứ tự cố định ANGER < HAPPY < NEUTRAL < SAD.
+- Phân rã: fit bảng ánh xạ trên train, đánh giá trên val; báo kèm UA trên
+  train để kiểm tính chất C16 ≥ C4 ≥ infer() (hai bất đẳng thức này đúng do
+  cấu trúc trên tập fit, theo D6 — xem spec mục nguồn tài liệu).
+- 5 fold [X]: xáo danh sách dialog_id của train bằng seed 2026, chia 5 nhóm
+  gần bằng nhau. Áp cho F0 và ENERGY (hai chiều kích hoạt [X]).
+- Chạy trên token hiện tại, ghi là kết quả v1. Khi RATE/PAUSE được thay
+  (prereg dòng 191), chạy lại cả phân rã và quy tắc 5 fold.
+
+## 2026-11-02 — Kết quả Việc 3 (v1) trên IEMOCAP train/val
+- Run `experiments/runs/run_20261102T113724Z/viec3.json`. Kiểm nhất quán
+  token: 4/4 cột khớp 100% (3.553 dòng train).
+- UA trên val: C16 0,454; C4 0,420; infer() 0,316 (train: 0,439; 0,407;
+  0,312). No-match: 0.
+- Δ1 = C16 − C4 (val) = 0,034 [−0,013; 0,070]; Δ2 = C4 − infer() = 0,105
+  [0,031; 0,165] (CI bootstrap theo cặp, cụm dialog_id).
+- Recall val (C16 / C4 / infer): ANGER 0,690 / 0,756 / 0,294; HAPPY
+  0,078 / 0 / 0,348; NEUTRAL 0,134 / 0,230 / 0,414; SAD 0,913 / 0,694 / 0,206.
+- Ánh xạ C4 fit trên train: (HIGH, SHORT) → ANGER; (HIGH, LONG) → ANGER;
+  (LOW, SHORT) → SAD; (LOW, LONG) → NEUTRAL. Rule set gán: ANGER, HAPPY,
+  NEUTRAL, SAD tương ứng. Hai ô LOW có nhãn đảo so với rule; ô (HIGH, LONG)
+  của R_HAPPY được dữ liệu gán ANGER.
+- 5 fold [X] (F0, ENERGY), UA(i) / UA(ii) fold 1–5: 0,389 / 0,453;
+  0,402 / 0,425; 0,437 / 0,440; 0,410 / 0,444; 0,468 / 0,450. (ii) thắng
+  4/5, chênh trung bình +0,021 → theo quy tắc prereg: chọn (ii). Chưa áp dụng.
+- Giả thuyết, chưa kiểm: nhãn đảo ở hai ô LOW khớp với kết quả Việc 2
+  (pause_ratio tương quan âm với tỉ lệ im lặng thật), tức token PAUSE_LONG
+  trên dữ liệu này gần với "ít im lặng".
+- Hệ quả: (1) [X]: nếu giữ nguyên RATE/PAUSE thì áp dụng (ii) theo prereg
+  bước 5 (token v2, chạy lại P2–P5, trên test báo cả v1 và v2); nếu RATE/PAUSE
+  được thay thì chạy lại 5 fold trên đặc trưng mới và quyết theo lần chạy đó.
+  (2) Không chỉnh rule set theo bảng ánh xạ này trước khi có quyết định về
+  PAUSE; rule set v2 (Tuần 10–11) chỉ dựa trên train.
+
+## 2026-11-03 — Gom spec vào docs/specs/
+- docs/spec_iemocap_prep.md và docs/spec_viec2_K_P3_P1rate.md chuyển vào
+  docs/specs/ (git mv). Các entry cũ giữ đường dẫn cũ; file prereg không
+  đổi chỗ vì prereg_gate kiểm đúng đường dẫn đó.

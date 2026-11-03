@@ -1,4 +1,4 @@
-"""Phần A — đáp án cho [P1-RATE] (docs/spec_viec2_K_P3_P1rate.md).
+"""Phần A — đáp án cho [P1-RATE] (docs/specs/spec_viec2_K_P3_P1rate.md).
 
 A1: IEMOCAP từ forced alignment (chỉ train, chỉ câu has_alignment).
 A2: MELD từ transcript (CMU Pronouncing Dictionary).

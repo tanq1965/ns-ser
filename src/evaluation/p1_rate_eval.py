@@ -1,4 +1,4 @@
-"""Phần D — Đánh giá [P1-RATE] (docs/spec_viec2_K_P3_P1rate.md,
+"""Phần D — Đánh giá [P1-RATE] (docs/specs/spec_viec2_K_P3_P1rate.md,
 docs/decisions_2026-10-03_prereg.md [P1-RATE]). Ghép bảng đặc trưng với
 đáp án Phần A theo audio_id, chỉ dùng split=="train".
 """

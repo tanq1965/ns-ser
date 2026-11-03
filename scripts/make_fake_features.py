@@ -1,4 +1,4 @@
-"""Sinh bảng đặc trưng GIẢ đúng hợp đồng mục 1 (docs/spec_viec2_K_P3_P1rate.md),
+"""Sinh bảng đặc trưng GIẢ đúng hợp đồng mục 1 (docs/specs/spec_viec2_K_P3_P1rate.md),
 để chạy thử toàn bộ Phần B-D. KHÔNG phải dữ liệu thật — chỉ dùng để kiểm tra
 code chạy đúng logic trước khi có bảng đặc trưng thật.
 """

@@ -2,7 +2,7 @@
 
 Công thức Cramér's V hiệu chỉnh chệch đối chiếu với Bergsma (2013),
 https://doi.org/10.1016/j.jkss.2012.10.002, công thức (bản thu gọn thường
-dùng trong thực hành, xem mục C1 docs/spec_viec2_K_P3_P1rate.md):
+dùng trong thực hành, xem mục C1 docs/specs/spec_viec2_K_P3_P1rate.md):
 
     phi2      = chi2 / n
     phi2_corr = max(0, phi2 - (k-1)(r-1)/(n-1))

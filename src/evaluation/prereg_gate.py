@@ -1,5 +1,5 @@
 """Điều kiện bắt buộc trước khi chạy Phần B/C/D trên dữ liệu thật
-(docs/spec_viec2_K_P3_P1rate.md mục "Nguyên tắc chung")."""
+(docs/specs/spec_viec2_K_P3_P1rate.md mục "Nguyên tắc chung")."""
 
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 """IEMOCAP metadata extraction, split assignment, forced-alignment readers
-(docs/spec_iemocap_prep.md mục 2-4). Chỉ đọc dữ liệu IEMOCAP, không sửa/di
+(docs/specs/spec_iemocap_prep.md mục 2-4). Chỉ đọc dữ liệu IEMOCAP, không sửa/di
 chuyển/giải nén/copy file nào.
 """
 
@@ -106,7 +106,7 @@ def _has_alignment(root: Path, session: int, dialog_id: str, turn_name: str) -> 
 
 def build_metadata(root: Path) -> pd.DataFrame:
     """Đọc toàn bộ nhãn EmoEvaluation (cấp ngoài cùng, mỗi Session) + đối
-    chiếu wav/forced-alignment, trả về 1 dòng / câu (docs/spec_iemocap_prep.md mục 2).
+    chiếu wav/forced-alignment, trả về 1 dòng / câu (docs/specs/spec_iemocap_prep.md mục 2).
     """
     root = Path(root)
     records: list[dict] = []
@@ -141,7 +141,7 @@ def build_metadata(root: Path) -> pd.DataFrame:
 
 
 def assign_splits(metadata: pd.DataFrame, val_fraction: float = 0.15, seed: int = 2026) -> pd.DataFrame:
-    """Chia theo dialog_id (docs/spec_iemocap_prep.md mục 3).
+    """Chia theo dialog_id (docs/specs/spec_iemocap_prep.md mục 3).
 
     Session 5 -> test. Với mỗi session 1-4: round-half-up(val_fraction *
     số dialog), tối thiểu 1 dialog, chọn ngẫu nhiên (seed) -> val. Phần còn

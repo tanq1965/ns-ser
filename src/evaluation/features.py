@@ -1,4 +1,4 @@
-"""Hợp đồng bảng đặc trưng (docs/spec_viec2_K_P3_P1rate.md mục 1).
+"""Hợp đồng bảng đặc trưng (docs/specs/spec_viec2_K_P3_P1rate.md mục 1).
 
 Một file cho mỗi (dataset, split): data/<dataset>/features_<split>.csv.
 """
