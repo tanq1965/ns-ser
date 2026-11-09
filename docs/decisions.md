@@ -261,3 +261,22 @@ Báo cáo sau cổng (val, chỉ mô tả): UA của C16, C4, infer() với chi�
 dùng f2, chiều nào trượt thì dùng cũ; kèm Δ và khoảng tin cậy bootstrap theo hội thoại
 như Việc 3 v1; Cramér's V token f2 × người nói; ρ giữa RATE_f2 và PAUSE_f2.
 Không sửa luật. Không chạy trên test. Chưa chạy lại 5 fold [X].
+
+## 2026-11-10 — Quy ước cho câu 'no_speech' của đặc trưng f2 — ghi TRƯỚC khi chạy cổng G1–G4
+
+Bối cảnh: đã trích RATE_f2, PAUSE_f2 cho train (3.553) và val (737); chưa tính ρ, chưa tính UA,
+chưa xem nhãn. P-A không tìm thấy khoảng "sound" nào ở 12 câu train và 5 câu val
+(status 'no_speech'). Trung vị PAUSE_f2 trên train = 0 (1.884/3.541 câu 'ok' bằng 0).
+
+Quy ước:
+- G2: "lỗi" = status 'error:*' hoặc ngoại lệ. 'no_speech' không phải lỗi; báo số lượng.
+- G1: tính trên câu status 'ok' có đáp án không NaN; báo số câu bị loại theo từng lý do.
+- G3: tỉ lệ lật tính trên câu 'ok' ở cả ba mức gain; câu đổi status khi đổi gain báo riêng.
+- Ngưỡng RATE_f2 = trung vị train trên câu 'ok'. PAUSE: áp quy tắc dự phòng đã ghi ở entry
+  trước (PAUSE_LONG khi và chỉ khi PAUSE_f2 > 0).
+- Bước 4 (gán token): câu 'no_speech' nhận RATE_f2 = 0, PAUSE_f2 = 0 (không phát hiện tiếng
+  nói thì không có âm tiết và không có khoảng lặng bên trong), tức RATE thấp, PAUSE ngắn.
+
+Ghi nhận port: R-A khớp script 2010 chạy qua parselmouth 0.4.7 (Praat 6.1.38) trên 20 câu train
+(seed 2026), trùng cả số nhân và thời điểm (≤ 1 khung). Thuật toán 2010 không xác nhận đỉnh
+cuối cùng của file (vòng lặp tới peakcount − 1); giữ nguyên.
