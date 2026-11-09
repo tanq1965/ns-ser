@@ -210,3 +210,54 @@
 - docs/spec_iemocap_prep.md và docs/spec_viec2_K_P3_P1rate.md chuyển vào
   docs/specs/ (git mv). Các entry cũ giữ đường dẫn cũ; file prereg không
   đổi chỗ vì prereg_gate kiểm đúng đường dẫn đó.
+
+## 2026-11-10 — Định nghĩa thay thế RATE, PAUSE (f2) và tiêu chí chọn — ghi TRƯỚC khi chạy
+
+Trạng thái: chạy thử sơ bộ.
+Lý do: theo entry kết quả Việc 2, RATE không đạt L1 ([P1-RATE]: ρ = −0,061 < 0,30);
+PAUSE có ρ = −0,369 với sil_ratio_all. Prereg dòng 191 yêu cầu định nghĩa thay thế
+có entry riêng, fit trên train, chạy lại P2–P5.
+
+Định nghĩa (phiên bản đặc trưng f2; "v2" vẫn giữ nghĩa ngưỡng riêng theo người nói):
+- RATE_f2 = số âm tiết / thời gian phát âm. Thời gian phát âm = đoạn từ lần phát âm
+  đầu tới cuối, trừ các khoảng lặng ≥ 0,15 s.
+- PAUSE_f2 = tổng khoảng lặng ≥ 0,15 s nằm giữa lần phát âm đầu và cuối, chia cho
+  thời lượng từ lần phát âm đầu tới cuối. Bỏ im lặng đầu và cuối câu.
+- Token: cắt theo trung vị train như cũ. Nếu trung vị PAUSE_f2 trên train = 0 thì
+  PAUSE_LONG khi và chỉ khi PAUSE_f2 > 0, báo tỉ lệ câu mỗi phía.
+
+Phương án thử trong lần này (mỗi chiều chỉ một):
+- R-A: đếm nhân âm tiết theo De Jong & Wempe (2009), doi:10.3758/BRM.41.2.385, port bằng
+  praat-parselmouth từ script "Praat Script Syllable Nuclei" (De Jong & Wempe 2008, cập nhật
+  17/09/2010, GPL), tải 10/11/2026 từ
+  https://sites.google.com/site/speechrate/speech-rate-praat-script-that-detects-syllable-nuclei/praat-script-syllable-nuclei
+  (SHA-256 bản trích văn bản: ced857d913cc52a9e38deb061c22c42344fb919e475b2822c0dce41455a60dda). Bộ tham số "không lọc" (bài báo tr. 386, 388; khớp
+  script): To Intensity 50 Hz, time step tự động, subtract mean; ngưỡng đỉnh = trung vị
+  cường độ cả file + 0 dB; lõm TRƯỚC đỉnh ≥ 2 dB; bỏ đỉnh vô thanh theo To Pitch (ac)
+  bước 0,02 s, floor 30 Hz, ceiling 450 Hz, các tham số còn lại và thứ tự lọc theo script.
+  Không dùng ngưỡng Q99 − 25 dB và bộ lọc dip-peak-dip của bản v3 cho R-A.
+- P-A: khoảng lặng lấy bằng To TextGrid (silences) trên Intensity (To Intensity: 50, 0, yes),
+  ngưỡng theo script Syllable Nuclei v3 (De Jong, Wempe & Pacilly, 2019, GPL-3,
+  https://sites.google.com/view/uhm-o-meter/scripts/syllablenuclei_v3,
+  SHA-256 bản trích văn bản: 337538264785096c99f5fb666b248d1e056788dbf3a519873366adc3b9755954):
+  ngưỡng lặng = phân vị 0,99 cường độ của câu − 25 dB;
+  minimum sounding interval 0,1 s; minimum silent interval 0,15 s theo định nghĩa nhóm
+  (script dùng 0,3 s). Sau đó chỉ giữ khoảng lặng nằm giữa lần phát âm đầu và cuối.
+- Mẫu số của RATE_f2 dùng khoảng lặng của P-A.
+R-B (nếu thử sau này) = script Syllable Nuclei v2 (2011, SHA-256 9e3fc4513e09f4393a22e9094a70556c3d123829fc61c05e6300402792647fba): ngưỡng đỉnh Q99 − 25 dB, chỉ nhận đỉnh trong đoạn "sounding". R-B, R-C, P-B, P-C không thử lần này.
+
+Cổng (chỉ train; G2, G3 trên 3.553 câu; G1 trên câu có đáp án: 3.552 câu có alignment,
+bỏ 40 câu 0 âm tiết (NaN) = 3.512 câu; không dùng nhãn cảm xúc, không xem UA khi xét cổng):
+- G1: Spearman ρ với đáp án alignment cùng định nghĩa ≥ 0,30
+  (RATE_f2 vs syl_rate_artic; PAUSE_f2 vs sil_ratio_internal_f2). Ngưỡng cho PAUSE
+  là ngưỡng mới, prereg chưa đặt.
+- G2: hàm đo chỉ nhận đường dẫn wav; chạy hết train và val, 0 dòng lỗi.
+- G3: đổi gain ±3 dB (nhân biên độ trên float, không cắt), dùng lại ngưỡng train
+  gốc: tỉ lệ lật token ≤ [5%] (RATE), ≤ [10%] (PAUSE), theo [Y].
+- G4: không tham số nào được chỉnh theo đáp án alignment.
+Chiều nào trượt một cổng: ghi trượt, không chỉnh, giữ đặc trưng cũ cho chiều đó.
+
+Báo cáo sau cổng (val, chỉ mô tả): UA của C16, C4, infer() với chiều nào qua cổng thì
+dùng f2, chiều nào trượt thì dùng cũ; kèm Δ và khoảng tin cậy bootstrap theo hội thoại
+như Việc 3 v1; Cramér's V token f2 × người nói; ρ giữa RATE_f2 và PAUSE_f2.
+Không sửa luật. Không chạy trên test. Chưa chạy lại 5 fold [X].
