@@ -425,3 +425,41 @@ Kết quả chỉ để giải thích, không đổi kết luận cổng.
 tiết = số đoạn, thời gian phát âm = đầu đoạn đầu tới cuối đoạn cuối trừ các khe ≥ 0,15 s, không
 dùng P-A). 2. Whisper (.en) + từ điển phát âm + Montreal Forced Aligner.
 Thứ tự không đổi theo kết quả chẩn đoán (1).
+
+## 2026-11-10 — Kết quả chẩn đoán RATE f2 (mô tả)
+
+Theo entry 2193f01; script f2f8e67 (git_dirty = false); experiments/results/diag_rate_f2_train.json.
+Train, tập giao N = 3.490. Đại lượng đáp án suy đại số từ n_syllables, syl_rate_artic,
+sil_ratio_internal_f2 (đã kiểm khớp span trên 5 câu kiểm tay).
+
+- Tử số: ρ(nsyll, đáp án) R-A 0,887 [0,869; 0,903]; R-B 0,883 [0,866; 0,897].
+- Mẫu số: thời gian phát âm 0,825 [0,797; 0,853]; span 0,896 [0,875; 0,915]; khoảng lặng trong
+  span 0,606 [0,556; 0,652].
+- Lệch đo − đáp án: span trung vị +0,47 s (P10 −0,10; P90 +1,82); khoảng lặng trong span
+  trung vị 0 (P10 −0,86; P90 +0,36).
+- G1 theo thời lượng câu, R-A / R-B / RATE cũ: < 2 s (n 508) 0,19 / 0,22 / −0,09;
+  2–4 s (n 1.410) 0,06 / 0,13 / −0,05; ≥ 4 s (n 1.572) 0,13 / 0,18 / −0,09. Không nhóm nào ≥ 0,30.
+- Đáp án syl_rate_artic > 10: 18/3.490.
+
+Nhận xét (giả thuyết, chưa kiểm): tử số và mẫu số riêng lẻ xếp hạng tốt vì cùng tăng theo độ dài
+câu; tỉ số chỉ còn 0,13–0,18. P-A đo span dài hơn đáp án và bỏ sót một phần khoảng lặng trong câu.
+Câu ngắn không phải nguyên nhân chính. Thứ tự ứng viên RATE (entry 2193f01) không đổi.
+
+## 2026-11-10 — Kết quả chẩn đoán RATE f2 (mô tả)
+
+Theo entry 2193f01; script f2f8e67 (git_dirty = false); experiments/results/diag_rate_f2_train.json.
+Train, tập giao N = 3.490. Đại lượng đáp án suy đại số từ n_syllables, syl_rate_artic,
+sil_ratio_internal_f2 (đã kiểm khớp span trên 5 câu kiểm tay).
+
+- Tử số: ρ(nsyll, đáp án) R-A 0,887 [0,869; 0,903]; R-B 0,883 [0,866; 0,897].
+- Mẫu số: thời gian phát âm 0,825 [0,797; 0,853]; span 0,896 [0,875; 0,915]; khoảng lặng trong
+  span 0,606 [0,556; 0,652].
+- Lệch đo − đáp án: span trung vị +0,47 s (P10 −0,10; P90 +1,82); khoảng lặng trong span
+  trung vị 0 (P10 −0,86; P90 +0,36).
+- G1 theo thời lượng câu, R-A / R-B / RATE cũ: < 2 s (n 508) 0,19 / 0,22 / −0,09;
+  2–4 s (n 1.410) 0,06 / 0,13 / −0,05; ≥ 4 s (n 1.572) 0,13 / 0,18 / −0,09. Không nhóm nào ≥ 0,30.
+- Đáp án syl_rate_artic > 10: 18/3.490.
+
+Nhận xét (giả thuyết, chưa kiểm): tử số và mẫu số riêng lẻ xếp hạng tốt vì cùng tăng theo độ dài
+câu; tỉ số chỉ còn 0,13–0,18. P-A đo span dài hơn đáp án và bỏ sót một phần khoảng lặng trong câu.
+Câu ngắn không phải nguyên nhân chính. Thứ tự ứng viên RATE (entry 2193f01) không đổi.
