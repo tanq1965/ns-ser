@@ -507,3 +507,23 @@ Môi trường D:\DH\envs\sylber: sylber 0.1.4, torch 2.15.0+cpu, soundfile 0.14
   4e3da39. G1–G4 trùng tuyệt đối giữa hai lần.
 
 Kết luận: chiều RATE dùng Sylber. Bước tiếp theo theo entry: phân rã với RATE Sylber + PAUSE_f2.
+
+## 2026-11-10 — Kết quả phân rã với RATE Sylber + PAUSE_f2 (sơ bộ)
+
+Theo entry e5a1b06 (mục "Đạt →"). Code 02d7740 (git_dirty = false);
+experiments/runs/run_20261110T135310Z/viec3_sylber.json. Ngưỡng RATE = trung vị rate Sylber trên câu
+'ok' của train (5,223881); câu no_speech nhận RATE = 0; PAUSE theo quy tắc > 0 như f2; F0, ENERGY
+giữ ngưỡng v1. RATE cao: train 50,0%, val 50,9%.
+
+- UA val v1 / f2 / sylber: C16 0,454 / 0,448 / 0,463; C4 0,420 / 0,414 / 0,414;
+  infer() 0,316 / 0,298 / 0,288.
+- Δ1 = C16 − C4 (sylber): 0,049 [−0,003; 0,082]. Δ2 = C4 − infer() (sylber): 0,126 [0,040; 0,180].
+- Ánh xạ C4 theo dữ liệu (sylber): (HIGH,SHORT)→ANGER; (HIGH,LONG)→ANGER; (LOW,SHORT)→SAD;
+  (LOW,LONG)→SAD. Luật khớp 2/4 ô (như f2).
+- Recall infer() (sylber): ANGER 0,355; HAPPY 0,248; NEUTRAL 0,322; SAD 0,225.
+- Số câu val mỗi ô (HIGH,0 / HIGH,1 / LOW,0 / LOW,1): 194 / 171 / 236 / 136.
+Chưa có CI cho chênh lệch UA giữa các phiên bản.
+
+Nhận xét (giả thuyết, chưa kiểm): token đo đúng hơn (RATE, PAUSE đạt G1) không làm infer() tăng;
+mất mát chính nằm ở bước luật gán ô (Δ2) và ở trần của 4 token nhị phân (C16 khoảng 46%).
+Chưa sửa luật; chưa chạy 5 fold [X]; chưa chạy test.
