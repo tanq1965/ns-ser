@@ -1,0 +1,200 @@
+{
+  "git_commit": "f2f8e6730aa9f547878238d27c58918a89913591",
+  "git_dirty": false,
+  "run_timestamp_utc": "2026-11-10T09:05:36.895174+00:00",
+  "n_boot": 1000,
+  "seed": 2026,
+  "decisions_entry_commit": "2193f01",
+  "formula_check_on_hand_verified_sentences": {
+    "skipped_nan_sentence": "Ses01M_impro04_F023",
+    "rows": [
+      {
+        "audio_id": "Ses02M_impro05_M000",
+        "span_gt_derived": 0.9800000000000001,
+        "span_s_reported_previously": 0.98,
+        "abs_diff": 1.1102230246251565e-16
+      },
+      {
+        "audio_id": "Ses03F_impro06_M008",
+        "span_gt_derived": 0.56,
+        "span_s_reported_previously": 0.56,
+        "abs_diff": 0.0
+      },
+      {
+        "audio_id": "Ses04F_impro07_F079",
+        "span_gt_derived": 0.4,
+        "span_s_reported_previously": 0.4,
+        "abs_diff": 0.0
+      },
+      {
+        "audio_id": "Ses04M_script03_2_M025",
+        "span_gt_derived": 0.6599999999999999,
+        "span_s_reported_previously": 0.66,
+        "abs_diff": 1.1102230246251565e-16
+      },
+      {
+        "audio_id": "Ses04M_script03_2_M048",
+        "span_gt_derived": 0.43000000000000005,
+        "span_s_reported_previously": 0.43,
+        "abs_diff": 5.551115123125783e-17
+      }
+    ],
+    "max_abs_diff": 1.1102230246251565e-16,
+    "tolerance_s": 0.01,
+    "passed": true
+  },
+  "intersection_exclusion": {
+    "n_total": 3553,
+    "n_kept": 3490,
+    "excluded_by_first_reason_sequential": {
+      "no_syllable": 40,
+      "ra_not_ok": 12,
+      "rb_not_ok": 10,
+      "no_alignment": 1
+    },
+    "order": [
+      "no_alignment",
+      "no_syllable",
+      "ra_not_ok",
+      "rb_not_ok"
+    ],
+    "expected_n_kept": 3490,
+    "decisions_entry_commit": "7716d53"
+  },
+  "n": 3490,
+  "formulas": {
+    "phonation_time_gt": "n_syllables / syl_rate_artic",
+    "span_gt": "phonation_time_gt / (1 - sil_ratio_internal_f2)",
+    "internal_sil_gt": "span_gt - phonation_time_gt",
+    "artic_time_measured": "span_s - internal_sil_s (rate_pause_f2_train.csv, R-A; xac nhan trung tuyet doi voi cot cung ten trong rate_pause_f2_rb_train.csv tren du lieu da co, khong doc lai tu file R-B)"
+  },
+  "numerator": {
+    "nsyll_ra_vs_n_syllables": {
+      "rho": 0.8874178105848309,
+      "pvalue": 0.0,
+      "ci_low": 0.8687030656901432,
+      "ci_high": 0.9029546455226102,
+      "n_boot": 1000,
+      "n": 3490
+    },
+    "nsyll_rb_vs_n_syllables": {
+      "rho": 0.8825651103834553,
+      "pvalue": 0.0,
+      "ci_low": 0.8660823362029788,
+      "ci_high": 0.8966276847645708,
+      "n_boot": 1000,
+      "n": 3490
+    }
+  },
+  "denominator": {
+    "artic_time_measured_vs_phonation_time_gt": {
+      "rho": 0.8254174587553686,
+      "pvalue": 0.0,
+      "ci_low": 0.7964896989152244,
+      "ci_high": 0.8534215882612,
+      "n_boot": 1000,
+      "n": 3490
+    },
+    "span_s_measured_vs_span_gt": {
+      "rho": 0.8956590077474225,
+      "pvalue": 0.0,
+      "ci_low": 0.8747714432492911,
+      "ci_high": 0.9146331116574339,
+      "n_boot": 1000,
+      "n": 3490
+    },
+    "internal_sil_s_measured_vs_internal_sil_gt": {
+      "rho": 0.6058952270161162,
+      "pvalue": 0.0,
+      "ci_low": 0.5564465533927477,
+      "ci_high": 0.6521760469089272,
+      "n_boot": 1000,
+      "n": 3490
+    }
+  },
+  "g1_by_duration_bin": {
+    "<2s": {
+      "n": 508,
+      "rate_ra_vs_syl_rate_artic": {
+        "rho": 0.19152307108065092,
+        "pvalue": 1.3840523166341166e-05,
+        "ci_low": 0.07750357598891966,
+        "ci_high": 0.30352397166316586,
+        "n_boot": 1000,
+        "n": 508
+      },
+      "rate_rb_vs_syl_rate_artic": {
+        "rho": 0.21833651835768017,
+        "pvalue": 6.729673752778314e-07,
+        "ci_low": 0.11638977684100779,
+        "ci_high": 0.32197692828893,
+        "n_boot": 1000,
+        "n": 508
+      },
+      "rate_old_vs_syl_rate_artic": {
+        "rho": -0.08825770589894283,
+        "pvalue": 0.04678862612078154,
+        "ci_low": -0.17750354724565096,
+        "ci_high": 0.0005323819692599486,
+        "n_boot": 1000,
+        "n": 508
+      }
+    },
+    "2-4s": {
+      "n": 1410,
+      "rate_ra_vs_syl_rate_artic": {
+        "rho": 0.06130393427164049,
+        "pvalue": 0.021330405973794625,
+        "ci_low": 0.005594755661708937,
+        "ci_high": 0.11476189394031018,
+        "n_boot": 1000,
+        "n": 1410
+      },
+      "rate_rb_vs_syl_rate_artic": {
+        "rho": 0.1284266450872845,
+        "pvalue": 1.3102892457963391e-06,
+        "ci_low": 0.07165624474660841,
+        "ci_high": 0.18632525473079692,
+        "n_boot": 1000,
+        "n": 1410
+      },
+      "rate_old_vs_syl_rate_artic": {
+        "rho": -0.046737464304024944,
+        "pvalue": 0.07936327747391399,
+        "ci_low": -0.10313110361143304,
+        "ci_high": 0.013595630637556927,
+        "n_boot": 1000,
+        "n": 1410
+      }
+    },
+    ">=4s": {
+      "n": 1572,
+      "rate_ra_vs_syl_rate_artic": {
+        "rho": 0.1294236174184296,
+        "pvalue": 2.618310115722982e-07,
+        "ci_low": 0.07377029822160647,
+        "ci_high": 0.18956881977366044,
+        "n_boot": 1000,
+        "n": 1572
+      },
+      "rate_rb_vs_syl_rate_artic": {
+        "rho": 0.17695799117746927,
+        "pvalue": 1.590434718319776e-12,
+        "ci_low": 0.12170748181103501,
+        "ci_high": 0.2376039264714278,
+        "n_boot": 1000,
+        "n": 1572
+      },
+      "rate_old_vs_syl_rate_artic": {
+        "rho": -0.08739793907065566,
+        "pvalue": 0.0005222505634519694,
+        "ci_low": -0.1419500923159995,
+        "ci_high": -0.03598046746992046,
+        "n_boot": 1000,
+        "n": 1572
+      }
+    }
+  },
+  "n_syl_rate_artic_gt_10": 18,
+  "note": "Chi mo ta, KHONG dung de doi ket luan cong, KHONG de xuat phuong an."
+}
