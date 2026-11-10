@@ -1,0 +1,215 @@
+{
+  "git_commit": "bd31825b37503aa94493d03f103208f82d13cda2",
+  "run_timestamp_utc": "2026-11-10T00:07:19.389054+00:00",
+  "parselmouth_version": "0.4.7",
+  "praat_version": "6.1.38",
+  "n_boot": 1000,
+  "seed": 2026,
+  "rate_threshold_f2_used": 3.574848388126397,
+  "g1": {
+    "bootstrap_fn": "evaluation.stats_utils.spearman_with_ci (src/evaluation/stats_utils.py:78), goi evaluation.stats_utils.bootstrap_ci (src/evaluation/stats_utils.py:47) — CUNG ham da dung cho [P1-RATE] Viec 2 (src/evaluation/p1_rate_eval.py). Khong co ham rieng ten 'bootstrap cua Viec 3' cho 1 thong ke don (Viec 3 dung paired_bootstrap_ci, decomposition.py:147, cho HIEU 2 thong ke).",
+    "n_boot": 1000,
+    "seed": 2026,
+    "exclusion": {
+      "n_total": 3553,
+      "n_kept": 3500,
+      "excluded_by_first_reason_sequential": {
+        "no_syllable": 40,
+        "no_speech_or_error": 12,
+        "no_alignment": 1
+      },
+      "overlap_no_syllable_and_no_speech_or_error": 0,
+      "overlap_no_alignment_and_no_speech_or_error": 0,
+      "note": "Overlap chỉ để chẩn đoán; N = kết quả loại trừ tuần tự (mỗi câu 1 lý do đầu tiên)."
+    },
+    "n": 3500,
+    "rho_rate_f2_vs_syl_rate_artic": {
+      "rho": 0.13077963750114316,
+      "pvalue": 7.995869009266652e-15,
+      "ci_low": 0.08581847743826516,
+      "ci_high": 0.1771326080030725,
+      "n_boot": 1000,
+      "n": 3500
+    },
+    "rho_pause_f2_vs_sil_ratio_internal_f2": {
+      "rho": 0.4554522900443713,
+      "pvalue": 7.610121661340357e-179,
+      "ci_low": 0.40893950461025225,
+      "ci_high": 0.49937677946189807,
+      "n_boot": 1000,
+      "n": 3500
+    },
+    "rho_speaking_rate_old_vs_syl_rate_artic": {
+      "rho": -0.07829957045052742,
+      "pvalue": 3.522537911056343e-06,
+      "ci_low": -0.11286633488094591,
+      "ci_high": -0.042033665175474674,
+      "n_boot": 1000,
+      "n": 3500
+    },
+    "rho_pause_ratio_old_vs_sil_ratio_internal_f2": {
+      "rho": 0.10683423044806838,
+      "pvalue": 2.3537655880195316e-10,
+      "ci_low": 0.06714391218146466,
+      "ci_high": 0.14626645477890246,
+      "n_boot": 1000,
+      "n": 3500
+    },
+    "gate_rate_passed": false,
+    "gate_pause_passed": true
+  },
+  "g2": {
+    "grep_pattern": "alignment|syseg|phseg|wdseg|label|emotion|transcript",
+    "grep_matches_in_rate_pause_f2_py": [
+      "19:Chỉ nhận đường dẫn wav — KHÔNG đọc transcript/alignment/nhãn cảm xúc.",
+      "140:        label = call(tg, \"Get label of interval\", 1, i)",
+      "143:        intervals.append((label, start, end))",
+      "145:    sound_intervals = [(s, e) for label, s, e in intervals if label == \"sound\"]",
+      "152:        e - s for label, s, e in intervals if label != \"sound\" and s >= speech_start and e <= speech_end"
+    ],
+    "status_train": {
+      "counts": {
+        "ok": 3541,
+        "no_speech": 12
+      },
+      "n_error": 0
+    },
+    "status_val": {
+      "counts": {
+        "ok": 732,
+        "no_speech": 5
+      },
+      "n_error": 0
+    },
+    "gate_passed": true
+  },
+  "g3": {
+    "rate_threshold_f2_used": 3.574848388126397,
+    "pause_rule": "pause_f2 > 0",
+    "n_ok_at_all_three_gains": 3541,
+    "flip_rate": {
+      "rate_plus3": 0.0002824060999717594,
+      "rate_minus3": 0.0002824060999717594,
+      "pause_plus3": 0.0,
+      "pause_minus3": 0.0
+    },
+    "gate_rate_passed": true,
+    "gate_pause_passed": true,
+    "n_status_change_vs_gain0": {
+      "plus3": 0,
+      "minus3": 0
+    },
+    "n_samples_abs_gt_1_after_gain": {
+      "3.0": 506773,
+      "-3.0": 0
+    }
+  },
+  "g4": {
+    "rows": [
+      {
+        "param": "RA iglevel (dB)",
+        "code_file_line": "src/perception/rate_pause_f2.py:33",
+        "code_value": 0.0,
+        "decision_value": "iglevel = 0 (decisions.md:234-235)",
+        "match": true
+      },
+      {
+        "param": "RA mindip (dB)",
+        "code_file_line": "src/perception/rate_pause_f2.py:34",
+        "code_value": 2.0,
+        "decision_value": "lom truoc dinh >= 2 dB (decisions.md:236)",
+        "match": true
+      },
+      {
+        "param": "RA Intensity minimum_pitch (Hz)",
+        "code_file_line": "src/perception/rate_pause_f2.py:35",
+        "code_value": 50.0,
+        "decision_value": "To Intensity 50 Hz (decisions.md:235)",
+        "match": true
+      },
+      {
+        "param": "RA To Pitch (ac) args",
+        "code_file_line": "src/perception/rate_pause_f2.py:36",
+        "code_value": "(0.02, 30, 4, 'no', 0.03, 0.25, 0.01, 0.35, 0.25, 450)",
+        "decision_value": "buoc 0,02s, floor 30Hz, ceiling 450Hz, con lai theo script (decisions.md:236-237)",
+        "match": true
+      },
+      {
+        "param": "PA Intensity minimum_pitch (Hz)",
+        "code_file_line": "src/perception/rate_pause_f2.py:39",
+        "code_value": 50.0,
+        "decision_value": "To Intensity: 50, 0, yes (decisions.md:239)",
+        "match": true
+      },
+      {
+        "param": "PA silence_threshold base (dB)",
+        "code_file_line": "src/perception/rate_pause_f2.py:40",
+        "code_value": -25.0,
+        "decision_value": "nguong lang = Q99 - 25 dB (decisions.md:243)",
+        "match": true
+      },
+      {
+        "param": "PA minimum_silent_interval (s)",
+        "code_file_line": "src/perception/rate_pause_f2.py:41",
+        "code_value": 0.15,
+        "decision_value": "0,15s theo dinh nghia nhom, thay 0,3s mac dinh script (decisions.md:244)",
+        "match": true
+      },
+      {
+        "param": "PA minimum_sounding_interval (s)",
+        "code_file_line": "src/perception/rate_pause_f2.py:42",
+        "code_value": 0.1,
+        "decision_value": "minimum sounding interval 0,1s (decisions.md:244)",
+        "match": true
+      }
+    ],
+    "gate_passed": true
+  },
+  "descriptive": {
+    "rho_rate_f2_vs_pause_f2": {
+      "value": 0.4321090321444097,
+      "population": "train, status=='ok' tai gain 0 (n=3541), khong CI"
+    },
+    "kappa_rate_f2_vs_groundtruth": {
+      "value": 0.06514896229249112,
+      "threshold_f2": 3.574848388126397,
+      "threshold_groundtruth_median_on_N": 5.220883534136545,
+      "n": 3500
+    },
+    "kappa_pause_f2_vs_groundtruth": {
+      "value": 0.46740121085866804,
+      "rule": "pause_f2 > 0 vs sil_ratio_internal_f2 > 0",
+      "n": 3500
+    },
+    "cramers_v_tok_RATE_f2_x_speaker": {
+      "token": "tok_RATE_f2",
+      "group": "speaker_id",
+      "point": 0.205297214147682,
+      "ci_low": 0.1700761246846555,
+      "ci_high": 0.27249588385970963,
+      "activated": false,
+      "n": 3553
+    },
+    "cramers_v_tok_PAUSE_f2_x_speaker": {
+      "token": "tok_PAUSE_f2",
+      "group": "speaker_id",
+      "point": 0.07910936579890307,
+      "ci_low": 0.04193294978980211,
+      "ci_high": 0.18085616829594278,
+      "activated": false,
+      "n": 3553
+    },
+    "cramers_v_population_note": "toan bo train (3.553), cau 'no_speech' quy uoc RATE_f2=0/PAUSE_f2=0 (decisions.md:277-278) truoc khi cat token.",
+    "ratio_RATE_high": 0.4981705600900647,
+    "ratio_PAUSE_LONG": 0.46636645088657475,
+    "ratio_population_n": 3553
+  },
+  "conclusion": {
+    "rate": "TRUOT",
+    "rate_failed_gates": [
+      "G1"
+    ],
+    "pause": "DAT",
+    "pause_failed_gates": []
+  }
+}
