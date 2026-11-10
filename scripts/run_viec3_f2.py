@@ -142,6 +142,7 @@ def main() -> None:
         "feature_version": "f2",
         "pause_rule": "pause_f2 > 0 (quy uoc du phong, docs/decisions.md:226-227,275-278)",
         "gates_f2_train_path": "experiments/results/gates_f2_train.json",
+        "note_num_pauses": "num_pauses giu theo cach do cu, khong dung trong phan ra",
         "x_rule_5fold": None,
         "git_commit": git_commit,
         "git_dirty": git_dirty,
