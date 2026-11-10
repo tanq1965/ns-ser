@@ -345,3 +345,35 @@ thời điểm phải trùng 20/20.
 Cổng: G1–G4 y như entry tiêu chí f2, trên cùng N = 3.500 câu; không dùng nhãn, không xem UA
 khi xét cổng. Đạt cả 4 → chạy lại phân rã với RATE_f2(R-B) + PAUSE_f2. Trượt → giữ RATE cũ,
 KHÔNG thử phương án RATE nào khác trước buổi họp. Không chỉnh tham số trong mọi trường hợp.
+
+## 2026-11-10 — Đính chính nguyên nhân 'no_speech'; quy ước tập G1 cho R-B (ghi TRƯỚC khi tính ρ của R-B)
+
+Đính chính entry "Quy ước cho câu 'no_speech' của đặc trưng f2": câu "P-A không tìm thấy khoảng
+'sound' nào ở 12 câu train và 5 câu val" mô tả SAI nguyên nhân. Theo code
+(src/perception/rate_pause_f2.py:185–207), status 'no_speech' được gán ở ba nhánh:
+(1) bộ đếm âm tiết không tìm thấy nhân nào trong cả file (nsyll_all = 0), trả về ngay, KHÔNG gọi
+P-A (dòng 185–188); (2) P-A không tìm thấy khoảng "sound" (dòng 190–192); (3) span hoặc thời gian
+phát âm ≤ 0 (dòng 200–201). Trên train, cả 12 câu 'no_speech' của R-A thuộc nhánh (1); nhánh (2)
+và (3) chưa xảy ra. Các con số 12 (train) và 5 (val) giữ nguyên.
+
+Hệ quả: với các câu này PAUSE_f2 không được đo; PAUSE = 0 là quy ước, không phải giá trị đo. Lý do
+ghi ở entry trước ("không có khoảng lặng bên trong") không đúng. Quy ước RATE = 0, PAUSE = 0 giữ
+nguyên vì đã dùng trong kết quả f2 (commit b4abee8). PAUSE_f2 trong mọi phân rã lấy từ
+rate_pause_f2_{split}.csv (lần chạy R-A), kể cả khi RATE lấy từ R-B.
+
+R-B (src/perception/rate_pause_f2_rb.py:136–158) có cùng ba nhánh. Bảng chéo status R-A × R-B:
+- train: ok/ok 3.531; ok/no_speech 10; no_speech/ok 4; no_speech/no_speech 8; error 0.
+- val: ok/ok 730; ok/no_speech 2; no_speech/ok 3; no_speech/no_speech 2; error 0.
+10 câu train R-A 'ok' nhưng R-B 'no_speech' đều có nsyll_all của R-B = 0 (nhánh 1), span theo P-A
+0,24–0,77 s, R-A đếm được 1 nhân.
+
+Tập G1 cho R-B (thay câu "trên cùng N = 3.500 câu" của entry "Thử R-B cho RATE"):
+- Chính (xét cổng): câu có đáp án (f2_status = 'ok') VÀ R-A 'ok' VÀ R-B 'ok'. Loại trừ tuần tự:
+  3.553 → không alignment 1 → không âm tiết 40 → R-A không 'ok' 12 → R-B không 'ok' thêm 10
+  → N = 3.490. Trên cùng 3.490 câu báo ρ của R-B, R-A và RATE cũ.
+- Phụ (chỉ mô tả): tập G1 của R-A (N = 3.500); 10 câu R-B 'no_speech' nhận RATE = 0.
+G2–G4 không đổi.
+
+Ghi nhận: trên tín hiệu toàn số 0, cường độ không đổi nên không khung nào thấp hơn (cường độ lớn
+nhất − 25 dB); lệnh Praat To TextGrid (silences) coi cả file là "sound". Không xảy ra với audio
+thật có nhiễu nền.
