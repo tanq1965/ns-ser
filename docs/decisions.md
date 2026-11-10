@@ -280,3 +280,43 @@ Quy ước:
 Ghi nhận port: R-A khớp script 2010 chạy qua parselmouth 0.4.7 (Praat 6.1.38) trên 20 câu train
 (seed 2026), trùng cả số nhân và thời điểm (≤ 1 khung). Thuật toán 2010 không xác nhận đỉnh
 cuối cùng của file (vòng lặp tới peakcount − 1); giữ nguyên.
+
+## 2026-11-10 — Kết quả chạy thử f2 (sơ bộ)
+
+Theo entry tiêu chí f2 (commit c4b5e72) và entry quy ước no_speech
+(commit 51c4939).
+
+Đáp án P1 f2 (train): tập G1 = 3.552 câu 4 lớp có alignment (3.553 trừ Ses03M_impro03_M001);
+bỏ 40 câu 0 âm tiết (NaN) và 12 câu no_speech, còn N = 3.500. Gộp đoạn SIL liền nhau: 0 câu
+thay đổi (mọi run SIL liền nhau nằm ở đầu hoặc cuối câu). Trong span có 32 nhãn +...+
+(LAUGHTER 18, GARBAGE 11, BREATHING 3), tính vào thời gian phát âm. 26/6.499 câu có
+syl_rate_artic > 10 (alignment rất ngắn), giữ nguyên.
+
+Đo f2: R-A khớp script 2010 chạy qua parselmouth 0.4.7 / Praat 6.1.38 trên 20 câu train
+(số nhân và thời điểm, 20/20). Status train: ok 3.541, no_speech 12; val: ok 732,
+no_speech 5; error 0.
+
+Cổng (experiments/results/gates_f2_train.json; chạy khi run_gates_f2.py chưa commit tại
+bd31825, script commit sau ở c764be9, nội dung không đổi):
+- RATE_f2: G1 ρ = 0,131 [0,086; 0,177] < 0,30 → TRƯỢT; giữ RATE cũ. G2, G3 (lật 0,03%), G4 đạt.
+- PAUSE_f2: G1 ρ = 0,456 [0,409; 0,499]; G2, G3 (lật 0%), G4 đạt → ĐẠT.
+- Cùng N, đặc trưng cũ: RATE −0,078; PAUSE 0,107.
+- G3 đạt chủ yếu do cả hai phương án dùng ngưỡng tương đối theo câu.
+- Mô tả: ρ(rate_f2, pause_f2) = 0,432; ρ(syl_rate_artic, sil_ratio_internal_f2) = 0,027.
+  Giả thuyết (chưa kiểm): P-A coi một phần tiếng nói nhỏ là lặng.
+
+Phân rã Việc 3 với PAUSE_f2, RATE cũ
+(experiments/runs/run_20261110T033311Z/viec3_f2.json, commit 8f8ce26, git_dirty = false;
+lần chạy run_20261110T033127Z có git_dirty = true do thêm một chuỗi mô tả, số liệu trùng
+tuyệt đối):
+- UA val v1 → f2: C16 0,454 → 0,448; C4 0,420 → 0,414; infer() 0,316 → 0,298.
+- Δ2 = C4 − infer(): 0,105 [0,031; 0,165] → 0,116 [0,033; 0,171].
+- Ánh xạ C4 theo dữ liệu (f2): (HIGH,SHORT)→ANGER; (HIGH,LONG)→ANGER; (LOW,SHORT)→SAD;
+  (LOW,LONG)→SAD. Luật khớp 2/4 ô (v1: 1/4).
+- Recall infer() f2: ANGER 0,335; HAPPY 0,227; NEUTRAL 0,368; SAD 0,263.
+- PAUSE_LONG: train 46,6%, val 41,7%. Cramér's V PAUSE_f2 × speaker = 0,079.
+
+Giả thuyết (chưa kiểm chứng): token PAUSE cũ đo ngược được ủng hộ một phần (ô LOW,LONG
+chuyển sang SAD như luật); hai ô HIGH,LONG và LOW,SHORT vẫn lệch luật.
+Chưa sửa luật. Chưa chạy 5 fold [X]. Chưa chạy test. num_pauses trong bảng f2 giữ theo
+cách đo cũ, không dùng trong phân rã.
