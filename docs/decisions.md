@@ -401,3 +401,27 @@ Theo entry "Thử R-B cho RATE" (e74fa6e) và entry đính chính (7716d53). Cod
 Kết luận: RATE giữ đặc trưng cũ. Không chạy phân rã với R-B.
 Giả thuyết (chưa kiểm): RATE đo được tương quan với PAUSE_f2 (R-A 0,43; R-B 0,32) trong khi đáp
 án 0,03, nên phần sai có thể nằm ở mẫu số chung lấy từ P-A, không chỉ ở bộ đếm âm tiết.
+
+## 2026-11-10 — Mở lại thử phương án RATE
+
+Vế "không thử phương án RATE nào khác" trong entry e74fa6e có do sơ suất khi soạn
+thảo, không phải ý định của nhóm; phát hiện ngày 10/11, sau khi đã có kết quả R-B (trượt G1,
+ρ = 0,181). Vế này được bỏ. Vế "không chỉnh tham số trong mọi trường hợp" giữ nguyên.
+Các phương án RATE tiếp theo vẫn theo quy trình hiện có: mỗi phương án ghi tiêu chí trước khi chạy,
+cổng G1–G4 như entry tiêu chí f2, G1 trên tập giao với các phương án đã thử.
+
+## 2026-11-10 — Chẩn đoán RATE f2 (mô tả) và thứ tự ứng viên RATE — ghi TRƯỚC khi chạy
+
+(1) Chẩn đoán, chỉ mô tả, trên dữ liệu đã có (train, tập giao N = 3.490; không đo lại audio,
+không dùng nhãn, không xem UA). Báo Spearman ρ kèm CI 95% (spearman_with_ci, cụm dialog_id,
+n_boot 1.000, seed 2026) cho:
+- tử số: số âm tiết đo được (R-A, R-B) với đáp án;
+- mẫu số: thời gian phát âm, span, tổng khoảng lặng trong span đo được với đáp án;
+- G1 của R-A, R-B, RATE cũ theo thời lượng câu: < 2 s, 2–4 s, ≥ 4 s;
+- số câu đáp án có syl_rate_artic > 10.
+Kết quả chỉ để giải thích, không đổi kết luận cổng.
+
+(2) Thứ tự ứng viên RATE: 1. Sylber (Cho et al., ICLR 2025; gói sylber, tham số mặc định; số âm
+tiết = số đoạn, thời gian phát âm = đầu đoạn đầu tới cuối đoạn cuối trừ các khe ≥ 0,15 s, không
+dùng P-A). 2. Whisper (.en) + từ điển phát âm + Montreal Forced Aligner.
+Thứ tự không đổi theo kết quả chẩn đoán (1).
