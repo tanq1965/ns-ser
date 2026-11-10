@@ -15,6 +15,13 @@ hoá tên cột) và run_g2_rb (trỏ file R-B) trong file này. run_g1_rb đư�
 KIỂM trước: chạy trên chính dữ liệu/cột của R-A, phải ra đúng số đã có trong
 gates_f2_train.json — lệch thì DỪNG, không chấm R-B.
 
+G1 theo đúng docs/decisions.md entry "2026-11-10 — Đính chính nguyên nhân
+'no_speech'; quy ước tập G1 cho R-B" (commit 7716d53): G1 CHÍNH (xét cổng)
+chấm trên tập GIAO (đáp án 'ok' ∧ R-A 'ok' ∧ R-B 'ok', N kỳ vọng = 3.490, loại
+trừ tuần tự no_alignment -> no_syllable -> ra_not_ok -> rb_not_ok — lệch N thì
+DỪNG); G1 PHỤ (N=3.500 của R-A, chỉ mô tả, không chấm cổng) báo riêng 10 câu
+R-B 'no_speech' nhận RATE_rb=0 theo quy ước.
+
 Chỉ split train (G2 đọc thêm status val). KHÔNG đọc emotion_4class, KHÔNG
 tính UA. Không chỉnh tham số theo kết quả.
 """
@@ -101,6 +108,42 @@ def self_check_run_g1_rb(kept: pd.DataFrame) -> dict:
         "match": not mismatches,
         "mismatches": mismatches,
     }
+
+
+def build_intersection_exclusion_table(merged_with_rb: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Tập G1 CHÍNH cho R-B (docs/decisions.md entry "2026-11-10 — Đính chính
+    nguyên nhân 'no_speech'; quy ước tập G1 cho R-B", commit 7716d53): câu có
+    đáp án (f2_status == 'ok') VÀ R-A 'ok' VÀ R-B 'ok'. Loại trừ TUẦN TỰ, mỗi
+    câu chỉ tính ở lý do đầu tiên, theo đúng thứ tự entry: no_alignment ->
+    no_syllable -> ra_not_ok -> rb_not_ok. Kỳ vọng N = 3.490."""
+    reason = pd.Series(pd.NA, index=merged_with_rb.index, dtype=object)
+
+    is_no_alignment = merged_with_rb["f2_status"].isna()
+    reason[is_no_alignment] = "no_alignment"
+
+    is_no_syllable = reason.isna() & (merged_with_rb["f2_status"] == "no_syllable")
+    reason[is_no_syllable] = "no_syllable"
+
+    is_ra_not_ok = reason.isna() & (merged_with_rb["status"] != "ok")
+    reason[is_ra_not_ok] = "ra_not_ok"
+
+    is_rb_not_ok = reason.isna() & (merged_with_rb["status_rb"] != "ok")
+    reason[is_rb_not_ok] = "rb_not_ok"
+
+    kept_mask = reason.isna()
+    kept = merged_with_rb[kept_mask].copy()
+
+    report = {
+        "n_total": int(len(merged_with_rb)),
+        "n_kept": int(kept_mask.sum()),
+        "excluded_by_first_reason_sequential": {
+            k: int(v) for k, v in reason.value_counts(dropna=True).to_dict().items()
+        },
+        "order": ["no_alignment", "no_syllable", "ra_not_ok", "rb_not_ok"],
+        "expected_n_kept": 3490,
+        "decisions_entry_commit": "7716d53",
+    }
+    return kept, report
 
 
 def run_g2_rb() -> dict:
@@ -238,13 +281,40 @@ def run_g4_rb() -> dict:
     return {"rows": rows, "gate_passed": all(r["match"] for r in rows)}
 
 
-def run_descriptive_rb(kept_rb: pd.DataFrame, rb_gain0: pd.DataFrame, rate_threshold_rb: float) -> dict:
+def run_g1_secondary(kept_r_a: pd.DataFrame, rb_gain0: pd.DataFrame) -> dict:
+    """G1 PHỤ (chỉ mô tả, KHÔNG dùng để chấm cổng — docs/decisions.md entry
+    "Đính chính nguyên nhân 'no_speech'; quy ước tập G1 cho R-B", commit
+    7716d53): tập G1 của R-A (N=3.500, từ build_exclusion_table). 10 câu R-B
+    'no_speech' trong tập này nhận RATE_rb = 0 theo quy ước (cùng tinh thần
+    quy ước RATE=0/PAUSE=0 cho câu 'no_speech', decisions.md:277-278, 360-362)."""
+    merged = kept_r_a.merge(
+        rb_gain0[["audio_id", "status", "rate_f2"]].rename(
+            columns={"status": "status_rb", "rate_f2": "rate_f2_rb"}
+        ),
+        on="audio_id",
+        how="left",
+    )
+    no_speech_rb_mask = merged["status_rb"] != "ok"
+    no_speech_rb_ids = merged.loc[no_speech_rb_mask, "audio_id"].tolist()
+    merged["rate_f2_rb_filled"] = merged["rate_f2_rb"].where(~no_speech_rb_mask, 0.0)
+
+    rho_result = run_g1_rb(merged, rate_col="rate_f2_rb_filled", gt_col="syl_rate_artic")
+    return {
+        "note": "Chi mo ta, KHONG dung de cham cong (xem G1 chinh tren N=3.490).",
+        "n": int(len(merged)),
+        "n_no_speech_rb_filled_with_0": len(no_speech_rb_ids),
+        "no_speech_rb_audio_ids": no_speech_rb_ids,
+        "rho_rate_rb_filled_vs_syl_rate_artic": rho_result["rho"],
+    }
+
+
+def run_descriptive_rb(kept_main: pd.DataFrame, rb_gain0: pd.DataFrame, rate_threshold_rb: float) -> dict:
     ok_gain0 = rb_gain0[rb_gain0["status"] == "ok"]
     rho_rate_pause, _ = spearmanr(ok_gain0["rate_f2"], ok_gain0["pause_f2"])
 
-    thresh_gt_rate = float(kept_rb["syl_rate_artic"].median())
-    tok_rb_rate = (kept_rb["rate_f2_rb"] > rate_threshold_rb).astype(int)
-    tok_gt_rate = (kept_rb["syl_rate_artic"] > thresh_gt_rate).astype(int)
+    thresh_gt_rate = float(kept_main["syl_rate_artic"].median())
+    tok_rb_rate = (kept_main["rate_f2_rb"] > rate_threshold_rb).astype(int)
+    tok_gt_rate = (kept_main["syl_rate_artic"] > thresh_gt_rate).astype(int)
     kappa_rate = float(cohen_kappa_score(tok_rb_rate, tok_gt_rate))
 
     return {
@@ -257,7 +327,7 @@ def run_descriptive_rb(kept_rb: pd.DataFrame, rb_gain0: pd.DataFrame, rate_thres
             "value": kappa_rate,
             "threshold_rb": rate_threshold_rb,
             "threshold_groundtruth_median_on_N": thresh_gt_rate,
-            "n": int(len(kept_rb)),
+            "n": int(len(kept_main)),
         },
     }
 
@@ -287,22 +357,54 @@ def main() -> None:
 
     rb_train_path = REPO_ROOT / "data" / "iemocap" / "rate_pause_f2_rb_train.csv"
     rb_gain0 = pd.read_csv(rb_train_path)
-    kept_rb = kept.merge(
-        rb_gain0[["audio_id", "rate_f2"]].rename(columns={"rate_f2": "rate_f2_rb"}), on="audio_id", how="left"
+
+    print("\n=== G1 phụ (chỉ mô tả, N=3.500 của R-A) ===")
+    g1_secondary = run_g1_secondary(kept, rb_gain0)
+    print(json.dumps(g1_secondary, ensure_ascii=False, indent=2))
+
+    merged_with_rb = merged.merge(
+        rb_gain0[["audio_id", "status", "rate_f2"]].rename(columns={"status": "status_rb", "rate_f2": "rate_f2_rb"}),
+        on="audio_id",
+        how="left",
     )
-    if kept_rb["rate_f2_rb"].isna().any():
-        n_missing = int(kept_rb["rate_f2_rb"].isna().sum())
-        print(f"\n[DỪNG] {n_missing} câu trong N=3500 không có rate_f2_rb (thiếu trong {rb_train_path.name}).")
+    assert len(merged_with_rb) == len(merged), "merge voi R-B doi so dong"
+
+    kept_main, intersection_report = build_intersection_exclusion_table(merged_with_rb)
+    print(
+        "\n=== Bảng loại trừ G1 chính (giao R-A ok ∧ R-B ok) ===\n"
+        f"{json.dumps(intersection_report, ensure_ascii=False, indent=2)}"
+    )
+    if intersection_report["n_kept"] != intersection_report["expected_n_kept"]:
+        print(
+            f"\n[DỪNG] N giao = {intersection_report['n_kept']} != kỳ vọng "
+            f"{intersection_report['expected_n_kept']} (docs/decisions.md, commit 7716d53)."
+        )
         sys.exit(1)
 
     rate_threshold_rb = float(rb_gain0.loc[rb_gain0["status"] == "ok", "rate_f2"].median())
     print(f"\nNgưỡng RATE_rb (trung vị train, status='ok', gain 0) = {rate_threshold_rb}")
 
-    print("\n=== G1 (R-B) — đo đúng ===")
-    g1 = run_g1_rb(kept_rb, rate_col="rate_f2_rb", gt_col="syl_rate_artic")
-    print(f"N = {g1['n']}")
-    print(f"rho(rate_rb, syl_rate_artic) = {g1['rho']}")
-    print(f"Gate G1: {'DAT' if g1['gate_passed'] else 'TRUOT'}")
+    print("\n=== G1 chính (R-B) — đo đúng, trên N = 3.490 (giao) ===")
+    g1_rate_rb = run_g1_rb(kept_main, rate_col="rate_f2_rb", gt_col="syl_rate_artic")
+    g1_rate_ra = run_g1_rb(kept_main, rate_col="rate_f2", gt_col="syl_rate_artic")
+    g1_rate_old = run_g1_rb(kept_main, rate_col="speaking_rate", gt_col="syl_rate_artic")
+    print(f"N = {g1_rate_rb['n']}")
+    print(f"rho(rate_rb, syl_rate_artic) = {g1_rate_rb['rho']}")
+    print(f"rho(rate_f2 R-A, syl_rate_artic) = {g1_rate_ra['rho']}")
+    print(f"rho(speaking_rate cu, syl_rate_artic) = {g1_rate_old['rho']}")
+    print(f"Gate G1: {'DAT' if g1_rate_rb['gate_passed'] else 'TRUOT'}")
+
+    g1 = {
+        "exclusion": intersection_report,
+        "main": {
+            "n": g1_rate_rb["n"],
+            "rate_rb": g1_rate_rb,
+            "rate_ra": g1_rate_ra,
+            "rate_old": g1_rate_old,
+            "gate_passed": g1_rate_rb["gate_passed"],
+        },
+        "secondary": g1_secondary,
+    }
 
     print("\n=== G2 (R-B) — chỉ cần audio ===")
     g2 = run_g2_rb()
@@ -326,13 +428,18 @@ def main() -> None:
     print(f"Gate G4: {'DAT' if g4['gate_passed'] else 'TRUOT'}")
 
     print("\n=== Mô tả thêm (không dùng để chọn) ===")
-    descriptive = run_descriptive_rb(kept_rb, rb_gain0, rate_threshold_rb)
+    descriptive = run_descriptive_rb(kept_main, rb_gain0, rate_threshold_rb)
     print(json.dumps(descriptive, ensure_ascii=False, indent=2))
 
-    rate_passed = g1["gate_passed"] and g2["gate_passed"] and g3["gate_rate_passed"] and g4["gate_passed"]
+    rate_passed = g1["main"]["gate_passed"] and g2["gate_passed"] and g3["gate_rate_passed"] and g4["gate_passed"]
     failed_gates = [
         name
-        for name, ok in [("G1", g1["gate_passed"]), ("G2", g2["gate_passed"]), ("G3", g3["gate_rate_passed"]), ("G4", g4["gate_passed"])]
+        for name, ok in [
+            ("G1", g1["main"]["gate_passed"]),
+            ("G2", g2["gate_passed"]),
+            ("G3", g3["gate_rate_passed"]),
+            ("G4", g4["gate_passed"]),
+        ]
         if not ok
     ]
 
@@ -348,8 +455,8 @@ def main() -> None:
         "n_boot": N_BOOT,
         "seed": SEED,
         "rate_threshold_rb_used": rate_threshold_rb,
+        "decisions_entry_commit": "7716d53",
         "self_check_run_g1_rb_vs_r_a": self_check,
-        "n": g1["n"],
         "g1": g1,
         "g2": g2,
         "g3": g3,
