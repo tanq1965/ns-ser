@@ -463,3 +463,26 @@ sil_ratio_internal_f2 (đã kiểm khớp span trên 5 câu kiểm tay).
 Nhận xét (giả thuyết, chưa kiểm): tử số và mẫu số riêng lẻ xếp hạng tốt vì cùng tăng theo độ dài
 câu; tỉ số chỉ còn 0,13–0,18. P-A đo span dài hơn đáp án và bỏ sót một phần khoảng lặng trong câu.
 Câu ngắn không phải nguyên nhân chính. Thứ tự ứng viên RATE (entry 2193f01) không đổi.
+
+## 2026-11-10 — Tiêu chí thử RATE bằng Sylber (ứng viên số 1) — ghi TRƯỚC khi chạy trên IEMOCAP
+
+Theo entry 2193f01 (thứ tự ứng viên). Chạy thử môi trường chỉ trên 3 file LibriSpeech mẫu của
+librosa; chưa chạy trên IEMOCAP.
+
+Môi trường riêng D:\DH\envs\sylber (Python 3.12): sylber 0.1.4, torch 2.15.0+cpu, soundfile 0.14.0.
+Mô hình và tham số mặc định của Segmenter: model_ckpt "sylber", speech_upstream
+facebook/hubert-base-ls960, encoding_layer 9, merge_threshold 0,8, norm_threshold 2,6. Không chỉnh.
+Đầu vào: wav đọc bằng soundfile (float32, mono, 16 kHz), nhân gain trên mảng (G3), chuẩn hoá
+(x − mean)/std như nhánh wav_file của gói, truyền tensor qua tham số wav=.
+
+Định nghĩa:
+- nsyll = số đoạn Sylber trả về;
+- span = đầu đoạn đầu tới cuối đoạn cuối;
+- khoảng lặng trong câu = tổng các khe giữa hai đoạn liên tiếp ≥ 0,15 s;
+- RATE_sylber = nsyll / (span − khoảng lặng trong câu). Không dùng P-A.
+- Không có đoạn nào → 'no_speech' (loại khỏi G1; khi gán token nhận RATE = 0).
+
+Cổng G1–G4 như entry tiêu chí f2. G1 trên tập giao: đáp án 'ok' ∧ R-A 'ok' ∧ R-B 'ok' ∧ Sylber
+'ok', loại trừ tuần tự; trên cùng tập báo ρ của Sylber, R-A, R-B, RATE cũ.
+Đạt → chạy lại phân rã với RATE Sylber + PAUSE_f2 (PAUSE lấy từ rate_pause_f2_{split}.csv).
+Trượt → giữ RATE cũ.
