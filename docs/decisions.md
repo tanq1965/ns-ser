@@ -486,3 +486,24 @@ Cổng G1–G4 như entry tiêu chí f2. G1 trên tập giao: đáp án 'ok' ∧
 'ok', loại trừ tuần tự; trên cùng tập báo ρ của Sylber, R-A, R-B, RATE cũ.
 Đạt → chạy lại phân rã với RATE Sylber + PAUSE_f2 (PAUSE lấy từ rate_pause_f2_{split}.csv).
 Trượt → giữ RATE cũ.
+
+## 2026-11-10 — Kết quả RATE bằng Sylber (sơ bộ)
+
+Theo entry e5a1b06. Code đo và trích đặc trưng 202ded0; cổng chạy lại sau khi sửa phần mô tả
+(4e3da39, git_dirty = false); experiments/results/gates_sylber_train.json.
+Môi trường D:\DH\envs\sylber: sylber 0.1.4, torch 2.15.0+cpu, soundfile 0.14.0, pandas <x>
+(pandas cài thêm sau khi kiểm --dry-run, không đổi gói nào đã có).
+
+- Status: train ok 3.549, no_speech 4; val ok 735, no_speech 2; error 0. Đổi gain ±3 dB không
+  làm câu nào đổi status.
+- G1 (tập giao 4 chiều, N = 3.489): Sylber 0,577 [0,548; 0,602]; R-A 0,130; R-B 0,182;
+  RATE cũ −0,079 → ĐẠT.
+- G2 đạt. G3 đạt (lật 0% cả hai chiều; phép chuẩn hoá (x − mean)/std của tiền xử lý khử gain theo
+  cấu trúc). G4 đạt.
+- Mô tả: ρ(rate_sylber, pause_f2) = 0,019 (n = 3.537); đáp án 0,027. κ với đáp án 0,451 (ngưỡng
+  Sylber 5,233, đáp án 5,224 trên N = 3.489). Trung vị toàn train: Sylber 5,224; R-A 3,575;
+  R-B 4,112.
+- Lần chạy cổng ở 202ded0 có hai lỗi ở phần mô tả (chưa lọc NaN; κ dùng ngưỡng của G3), đã sửa ở
+  4e3da39. G1–G4 trùng tuyệt đối giữa hai lần.
+
+Kết luận: chiều RATE dùng Sylber. Bước tiếp theo theo entry: phân rã với RATE Sylber + PAUSE_f2.
