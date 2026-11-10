@@ -1,0 +1,150 @@
+{
+  "git_commit": "4e3da39839ea749904053e67917aa8a7d30a1836",
+  "git_dirty": false,
+  "run_timestamp_utc": "2026-11-10T13:30:31.510510+00:00",
+  "n_boot": 1000,
+  "seed": 2026,
+  "decisions_entry_commit": "e5a1b06",
+  "rate_threshold_sylber_used": 5.223880597014926,
+  "g1": {
+    "n": 3489,
+    "exclusion": {
+      "n_total": 3553,
+      "n_kept": 3489,
+      "excluded_by_first_reason_sequential": {
+        "no_syllable": 40,
+        "ra_not_ok": 12,
+        "rb_not_ok": 10,
+        "sylber_not_ok": 1,
+        "no_alignment": 1
+      },
+      "order": [
+        "no_alignment",
+        "no_syllable",
+        "ra_not_ok",
+        "rb_not_ok",
+        "sylber_not_ok"
+      ]
+    },
+    "sylber": {
+      "rho": 0.577321851354429,
+      "pvalue": 2.46135465820021e-309,
+      "ci_low": 0.5483950821445528,
+      "ci_high": 0.6022184307113421,
+      "n_boot": 1000,
+      "n": 3489
+    },
+    "rate_ra": {
+      "rho": 0.1296029907230138,
+      "pvalue": 1.5294137798345115e-14,
+      "ci_low": 0.0848317337042095,
+      "ci_high": 0.175491994419497,
+      "n_boot": 1000,
+      "n": 3489
+    },
+    "rate_rb": {
+      "rho": 0.18203792523871393,
+      "pvalue": 2.2392640073266285e-27,
+      "ci_low": 0.1330184417548995,
+      "ci_high": 0.2322850893846714,
+      "n_boot": 1000,
+      "n": 3489
+    },
+    "rate_old": {
+      "rho": -0.07894844034130784,
+      "pvalue": 3.0277990770060406e-06,
+      "ci_low": -0.11336419185900518,
+      "ci_high": -0.043603468975828806,
+      "n_boot": 1000,
+      "n": 3489
+    },
+    "gate_passed": true
+  },
+  "g2": {
+    "grep_pattern": "alignment|syseg|phseg|wdseg|label|emotion|transcript",
+    "grep_matches_in_rate_sylber_py": [],
+    "status_train": {
+      "counts": {
+        "ok": 3549,
+        "no_speech": 4
+      },
+      "n_error": 0
+    },
+    "status_val": {
+      "counts": {
+        "ok": 735,
+        "no_speech": 2
+      },
+      "n_error": 0
+    },
+    "gate_passed": true
+  },
+  "g3": {
+    "rate_threshold_sylber_used": 5.223880597014926,
+    "n_ok_at_all_three_gains": 3549,
+    "flip_rate": {
+      "rate_plus3": 0.0,
+      "rate_minus3": 0.0
+    },
+    "gate_passed": true,
+    "n_status_change_vs_gain0": {
+      "plus3": 0,
+      "minus3": 0
+    }
+  },
+  "g4": {
+    "rows": [
+      {
+        "param": "speech_upstream",
+        "code_value": "mac dinh goi (khong truyen) = facebook/hubert-base-ls960",
+        "decision_value": "facebook/hubert-base-ls960 (decisions.md:473)",
+        "match": true
+      },
+      {
+        "param": "encoding_layer",
+        "code_value": "mac dinh goi (khong truyen) = 9",
+        "decision_value": "9 (decisions.md:473)",
+        "match": true
+      },
+      {
+        "param": "merge_threshold",
+        "code_value": "mac dinh goi (khong truyen) = 0.8",
+        "decision_value": "0,8 (decisions.md:474)",
+        "match": true
+      },
+      {
+        "param": "norm_threshold",
+        "code_value": "mac dinh goi (khong truyen) = 2.6",
+        "decision_value": "2,6 (decisions.md:474)",
+        "match": true
+      },
+      {
+        "param": "model_ckpt",
+        "code_value": "'sylber' (truyen rõ, src/perception/rate_sylber.py, scripts/extract_rate_sylber.py:_init_worker)",
+        "decision_value": "model_ckpt 'sylber' (decisions.md:473)",
+        "match": true
+      }
+    ],
+    "gate_passed": true
+  },
+  "descriptive": {
+    "rho_rate_sylber_vs_pause_f2": {
+      "value": 0.01883306722914757,
+      "population": "train, status(sylber)=='ok' tai gain 0, da loai cau pause_f2=NaN (R-A no_speech)",
+      "n": 3537,
+      "n_dropped_pause_f2_nan": 12
+    },
+    "kappa_rate_sylber_vs_groundtruth": {
+      "value": 0.4508451084652798,
+      "threshold_sylber_on_kappa_N": 5.232558139534884,
+      "threshold_groundtruth_median_on_N": 5.223880597014925,
+      "threshold_sylber_used_for_g3_global": 5.223880597014926,
+      "n": 3489
+    }
+  },
+  "pause_note": "PAUSE_f2 khong doi, lay tu rate_pause_f2_train.csv (R-A) theo dung entry",
+  "conclusion": {
+    "rate_sylber": "DAT",
+    "rate_sylber_failed_gates": []
+  }
+}
