@@ -284,25 +284,47 @@ def main() -> None:
         on="audio_id",
         how="left",
     )
-    rho_sylber_pause, _ = spearmanr(ok_g0["rate"], ok_g0["pause_f2"])
+    n_before_dropna = int(len(ok_g0))
+    ok_g0_clean = ok_g0.dropna(subset=["pause_f2"])  # loai cau R-A 'no_speech' (pause_f2=NaN)
+    n_dropped_nan = n_before_dropna - int(len(ok_g0_clean))
+    rho_sylber_pause, _ = spearmanr(ok_g0_clean["rate"], ok_g0_clean["pause_f2"])
 
-    thresh_gt = float(kept["syl_rate_artic"].median())
-    tok_sylber = (kept["rate_sylber"] > rate_threshold_sylber).astype(int)
+    # Nguong cho kappa: trung vi tren CUNG N cua kappa (kept, giao 4 chieu) — KHAC
+    # rate_threshold_sylber (dong 237) la trung vi tren TOAN BO train 'ok' (dung cho G3).
+    thresh_gt = float(kept["syl_rate_artic"].median())  # dong duoi: tinh ngay truoc kappa_threshold_sylber
+    kappa_threshold_sylber = float(kept["rate_sylber"].median())
+    tok_sylber = (kept["rate_sylber"] > kappa_threshold_sylber).astype(int)
     tok_gt = (kept["syl_rate_artic"] > thresh_gt).astype(int)
     kappa_sylber = float(cohen_kappa_score(tok_sylber, tok_gt))
 
     descriptive = {
         "rho_rate_sylber_vs_pause_f2": {
             "value": float(rho_sylber_pause),
-            "population": "train, status(sylber)=='ok' tai gain 0, n=%d, khong CI" % len(ok_g0),
+            "population": "train, status(sylber)=='ok' tai gain 0, da loai cau pause_f2=NaN (R-A no_speech)",
+            "n": int(len(ok_g0_clean)),
+            "n_dropped_pause_f2_nan": n_dropped_nan,
         },
         "kappa_rate_sylber_vs_groundtruth": {
             "value": kappa_sylber,
-            "threshold_sylber": rate_threshold_sylber,
+            "threshold_sylber_on_kappa_N": kappa_threshold_sylber,
             "threshold_groundtruth_median_on_N": thresh_gt,
+            "threshold_sylber_used_for_g3_global": rate_threshold_sylber,
             "n": int(len(kept)),
         },
     }
+    print(
+        f"Nguong Sylber dung cho kappa (trung vi rate_sylber tren N={len(kept)} cua kappa, "
+        f"tinh tai dong 'kappa_threshold_sylber = float(kept[\"rate_sylber\"].median())'): "
+        f"{kappa_threshold_sylber:.6f}"
+    )
+    print(
+        f"Nguong dap an dung cho kappa (trung vi syl_rate_artic tren CUNG N={len(kept)}, "
+        f"tinh tai dong 'thresh_gt = float(kept[\"syl_rate_artic\"].median())'): {thresh_gt:.6f}"
+    )
+    print(
+        f"Nguong Sylber dung cho G3 (trung vi rate_sylber tren TOAN BO train 'ok' gain 0, n={len(sylber_g0.loc[sylber_g0['status'] == 'ok'])}, "
+        f"tinh tai dong 'rate_threshold_sylber = float(sylber_g0.loc[...].median())'): {rate_threshold_sylber:.6f}"
+    )
     print(json.dumps(descriptive, ensure_ascii=False, indent=2))
 
     rate_passed = g1["gate_passed"] and g2["gate_passed"] and g3["gate_passed"] and g4["gate_passed"]
