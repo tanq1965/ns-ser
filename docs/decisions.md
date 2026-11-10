@@ -377,3 +377,27 @@ G2–G4 không đổi.
 Ghi nhận: trên tín hiệu toàn số 0, cường độ không đổi nên không khung nào thấp hơn (cường độ lớn
 nhất − 25 dB); lệnh Praat To TextGrid (silences) coi cả file là "sound". Không xảy ra với audio
 thật có nhiễu nền.
+
+## 2026-11-10 — Kết quả R-B cho RATE (sơ bộ)
+
+Theo entry "Thử R-B cho RATE" (e74fa6e) và entry đính chính (7716d53). Code 827db28
+(git_dirty = false); experiments/results/gates_f2_rb_train.json.
+
+- Kiểm port: script v2 chạy qua parselmouth trên bản sao đã vá
+  (data/external/praat_scripts/syllable_nuclei_v2_2011_patched_header.praat, SHA-256
+  d243f831d782865df1a9fa6c3ac67951a81a82ac63f7f305cd0b2ea612f9f604): thêm "# " vào 2 dòng đầu
+  (dòng chữ thường làm Praat báo lỗi "Empty formula") và thêm 1 dòng "Write to text file..." sau
+  vòng lặp chèn điểm (dòng 196 bản gốc) để lấy thời điểm nhân; không đổi bước tính nào.
+  Trùng 20/20 câu về số nhân và thời điểm.
+- Self-check hàm G1 mới trên R-A: trùng tuyệt đối (ρ = 0,1308, N = 3.500).
+- G1 chính (tập giao, N = 3.490): R-B 0,181 [0,132; 0,231]; R-A 0,129 [0,084; 0,175];
+  RATE cũ −0,079 [−0,113; −0,043]. R-B TRƯỢT (< 0,30).
+- G1 phụ (chỉ mô tả, N = 3.500, 10 câu R-B no_speech nhận RATE = 0): 0,187 [0,136; 0,238].
+- G2 đạt (train: ok 3.535, no_speech 18; val: ok 733, no_speech 4; error 0). G3 đạt (lật 0%,
+  0 câu đổi status). G4 đạt.
+- Mô tả: ρ(rate_rb, pause_f2) = 0,321 (n = 3.535); κ với đáp án 0,105 (trung vị RATE_rb 4,112;
+  đáp án 5,224).
+
+Kết luận: RATE giữ đặc trưng cũ. Không chạy phân rã với R-B.
+Giả thuyết (chưa kiểm): RATE đo được tương quan với PAUSE_f2 (R-A 0,43; R-B 0,32) trong khi đáp
+án 0,03, nên phần sai có thể nằm ở mẫu số chung lấy từ P-A, không chỉ ở bộ đếm âm tiết.
