@@ -320,3 +320,28 @@ Giả thuyết (chưa kiểm chứng): token PAUSE cũ đo ngược được ủ
 chuyển sang SAD như luật); hai ô HIGH,LONG và LOW,SHORT vẫn lệch luật.
 Chưa sửa luật. Chưa chạy 5 fold [X]. Chưa chạy test. num_pauses trong bảng f2 giữ theo
 cách đo cũ, không dùng trong phân rã.
+
+## 2026-11-10 — Thử R-B cho RATE (ghi TRƯỚC khi chạy)
+
+Bối cảnh: R-A trượt G1 (ρ = 0,131). Entry tiêu chí f2 ghi "R-B không thử lần này"; entry này
+mở thêm đúng một lần thử R-B trước 11/11. R-B được chọn SAU khi đã thấy kết quả
+cổng của R-A và UA val của phân rã f2; lý do chọn dựa trên diff script, không dựa trên số liệu:
+bản v2 (2011) của cùng nhóm tác giả đổi ngưỡng đỉnh và thêm điều kiện "sounding".
+
+R-B: port script Syllable Nuclei v2 (2011), data/external/praat_scripts/syllable_nuclei_v2_2011.praat,
+SHA-256 9e3fc4513e09f4393a22e9094a70556c3d123829fc61c05e6300402792647fba, tham số mặc định
+của form (dòng 56–58):
+- ngưỡng đỉnh = phân vị 0,99 cường độ − 25 dB (dòng 95–97);
+- mindip 2 dB, lõm trước đỉnh (như bản 2010);
+- đỉnh phải hữu thanh (To Pitch (ac) 0.02 30 4 no 0.03 0.25 0.01 0.35 0.25 450, dòng 166)
+  VÀ nằm trong khoảng "sounding" của To TextGrid (silences) threshold3, 0,3 s, 0,1 s
+  (dòng 99, 104, 177–178), threshold3 = −25 − (cường độ max − phân vị 0,99).
+- Phần còn lại (To Intensity, tìm đỉnh, thứ tự lọc) theo script.
+Mẫu số RATE_f2 giữ nguyên: khoảng lặng của P-A (≥ 0,15 s); chỉ đếm đỉnh trong
+[speech_start, speech_end] của P-A như R-A.
+Kiểm port: so với script v2 chạy qua parselmouth trên cùng 20 câu (seed 2026), số nhân và
+thời điểm phải trùng 20/20.
+
+Cổng: G1–G4 y như entry tiêu chí f2, trên cùng N = 3.500 câu; không dùng nhãn, không xem UA
+khi xét cổng. Đạt cả 4 → chạy lại phân rã với RATE_f2(R-B) + PAUSE_f2. Trượt → giữ RATE cũ,
+KHÔNG thử phương án RATE nào khác trước buổi họp. Không chỉnh tham số trong mọi trường hợp.
