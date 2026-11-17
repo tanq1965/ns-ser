@@ -562,3 +562,14 @@ Quy tắc chọn (chỉ dùng train, 5 fold theo hội thoại, cùng cách chia
 - UA, recall từng lớp, confusion matrix; chênh lệch UA (chọn − R1) với CI bootstrap theo dialog_id, n_boot 1000, seed 2026.
 - Trần gán theo dữ liệu ở cùng mức chi tiết (ô k × PAUSE, 8 ô) và khoảng cách đến infer().
 - Không chạy test.
+
+## 2026-11-18 — Kết quả nấc 0 luật v2 (token mới + quy tắc [X])
+
+- Run: experiments/runs/run_20261117T170246Z (commit caee884, git_dirty = False); trùng tuyệt đối run_20261117T164051Z.
+- 5 fold [X] với token mới (RATE Sylber, PAUSE_f2): ngưỡng theo người nói thắng 4/5 fold; chênh UA C16 từng fold +0,072 / +0,034 / −0,004 / +0,026 / +0,006, trung bình +0,027 → áp dụng ngưỡng theo người nói cho F0, ENERGY (theo prereg).
+- UA val C16 / C4 / infer(): B0 (theo người nói) 40,8 / 40,1 / 28,9; tham chiếu (toàn cục) 46,3 / 41,4 / 28,8. Δ2 của B0 = 11,2 [2,4; 17,6].
+- Ghi nhận: trên val, ngưỡng theo người nói làm C16 thấp hơn bản toàn cục 5,5 điểm, ngược chiều với 5 fold train. Đã kiểm, không thấy lỗi: token F0, ENERGY tính lại độc lập khớp 100% (train và val); 8/8 người nói val được áp ngưỡng riêng; ngưỡng trong mỗi fold chỉ tính trên phần fit. Giả thuyết (chưa kiểm): với ngưỡng toàn cục, token F0 mang thông tin người nói/giới tính mà bảng C16 tận dụng. B0 giữ theo quy tắc đăng ký trước, không chọn lại theo val.
+- infer() gần như không đổi; Δ2 không chứa 0 → luật vẫn là nút thắt.
+- Bảng gán C4 theo dữ liệu (cả hai bản): (cao, ngắn) ANGER, (cao, dài) ANGER, (thấp, ngắn) SAD, (thấp, dài) SAD.
+- Bảng chẩn đoán train cho nấc 1: rule_v2_n0.json, diagnostic_i_k_pause_class_train và diagnostic_ii_tertile_energy_class_train.
+- Kiểm độc lập (scripts/verify_decomposition.py, run_20261117T170246Z/verify_decomposition_report.json): đạt cả 4 mục trên train và val — id câu khớp metadata (3.553 / 737), nhãn khớp 100%, luật v1 viết lại độc lập trùng infer() 100%, UA và recall từng lớp tính lại lệch 0.
