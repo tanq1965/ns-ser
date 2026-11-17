@@ -219,14 +219,39 @@ def predict_all(
     return {"train": _predict(tokens_train), "val": _predict(tokens_val)}, c4_map, c16_map
 
 
+class TertileSplitError(RuntimeError):
+    """Không chia được đúng 3 nhóm tertile (cạnh phân vị trùng nhau) — theo
+    bổ sung 1, KHÔNG dùng duplicates='drop' để lặng lẽ gộp nhóm, phải DỪNG."""
+
+
 def tertile_labels_global(energy: pd.Series) -> pd.Series:
-    return pd.qcut(energy, 3, labels=["LOW", "MID", "HIGH"], duplicates="drop")
+    """Tertile trên TOÀN BỘ energy đưa vào (không giới hạn trong nhóm k nào —
+    gọi hàm này với energy của CẢ train trước khi lọc theo k)."""
+    try:
+        labels = pd.qcut(energy, 3, labels=["LOW", "MID", "HIGH"])
+    except ValueError as exc:
+        raise TertileSplitError(f"Không chia được 3 tertile toàn cục (cạnh phân vị trùng nhau): {exc}") from exc
+    if labels.value_counts().reindex(["LOW", "MID", "HIGH"], fill_value=0).min() == 0:
+        raise TertileSplitError("Tertile toàn cục không có đủ 3 nhóm khác trống.")
+    return labels
 
 
 def tertile_labels_per_speaker(df: pd.DataFrame, energy_col: str = "energy_mean", speaker_col: str = "speaker_id") -> pd.Series:
-    return df.groupby(speaker_col)[energy_col].transform(
-        lambda s: pd.qcut(s, 3, labels=["LOW", "MID", "HIGH"], duplicates="drop")
-    )
+    """Tertile RIÊNG từng speaker, trên TOÀN BỘ câu train của speaker đó
+    (không giới hạn trong nhóm k nào). Speaker nào không chia được đúng 3
+    nhóm -> raise TertileSplitError (không lặng lẽ gộp nhóm)."""
+    parts = []
+    for speaker, group in df.groupby(speaker_col):
+        try:
+            labels = pd.qcut(group[energy_col], 3, labels=["LOW", "MID", "HIGH"])
+        except ValueError as exc:
+            raise TertileSplitError(
+                f"Speaker {speaker!r}: không chia được 3 tertile (cạnh phân vị trùng nhau, n={len(group)}): {exc}"
+            ) from exc
+        if labels.value_counts().reindex(["LOW", "MID", "HIGH"], fill_value=0).min() == 0:
+            raise TertileSplitError(f"Speaker {speaker!r}: tertile không có đủ 3 nhóm khác trống (n={len(group)}).")
+        parts.append(labels)
+    return pd.concat(parts).reindex(df.index)
 
 
 def main() -> None:
@@ -282,13 +307,15 @@ def main() -> None:
     prev_ua_val = prev["decomposition"]["ua_val"]
     repro_diffs = {k: abs(decomposition_global["ua_val"][k] - prev_ua_val[k]) for k in prev_ua_val}
     repro_ok = all(v <= REPRO_TOLERANCE for v in repro_diffs.values())
-    print(f"ua_val (global, lần này) = {decomposition_global['ua_val']}")
-    print(f"ua_val (viec3_sylber.json đã lưu) = {prev_ua_val}")
+    print(f"ua_val (global, lần này)         C16={decomposition_global['ua_val']['C16']}, "
+          f"C4={decomposition_global['ua_val']['C4']}, infer={decomposition_global['ua_val']['infer']}")
+    print(f"ua_val (viec3_sylber.json đã lưu) C16={prev_ua_val['C16']}, "
+          f"C4={prev_ua_val['C4']}, infer={prev_ua_val['infer']}")
     print(f"lệch tuyệt đối = {repro_diffs} (ngưỡng {REPRO_TOLERANCE})")
+    print(f"Kiểm tái lập: {'ĐẠT' if repro_ok else 'LỆCH'}")
     if not repro_ok:
         print("\n[DỪNG] bản global không tái lập đúng viec3_sylber.json trong 1e-12.")
         sys.exit(1)
-    print("Tái lập khớp.")
 
     if adopt_per_speaker:
         print("\n=== 5 fold thắng >=4/5 — xây token F0/ENERGY theo người nói (fit toàn bộ train) ===")
@@ -319,6 +346,29 @@ def main() -> None:
     print(f"\n=== B0 ({chosen}) ===")
     print(f"ua_val B0 = {decomposition_b0['ua_val']}")
 
+    print("\n=== Tỉ lệ token cao / PAUSE_LONG (train, val) ===")
+    token_ratios = {}
+    for name, df_split in (("train", df_train_b0), ("val", df_val_b0)):
+        token_ratios[name] = {
+            "F0_HIGH": float(df_split["tok_F0"].mean()),
+            "ENERGY_HIGH": float(df_split["tok_ENERGY"].mean()),
+            "RATE_FAST": float(df_split["tok_RATE"].mean()),
+            "PAUSE_LONG": float(df_split["tok_PAUSE"].mean()),
+        }
+        print(f"{name}: {token_ratios[name]}")
+
+    override_diff = None
+    if adopt_per_speaker:
+        override_diff = {}
+        for name, df_old, df_new in (("train", df_train, df_train_b0), ("val", df_val, df_val_b0)):
+            override_diff[name] = {
+                "n_tok_F0_changed": int((df_old["tok_F0"].to_numpy() != df_new["tok_F0"].to_numpy()).sum()),
+                "n_tok_ENERGY_changed": int((df_old["tok_ENERGY"].to_numpy() != df_new["tok_ENERGY"].to_numpy()).sum()),
+                "n_total": int(len(df_old)),
+            }
+        print("\n=== Số câu đổi tok_F0/tok_ENERGY (global -> per_speaker) ===")
+        print(json.dumps(override_diff, ensure_ascii=False, indent=2))
+
     tokens_train_b0 = build_tokens_df(df_train_b0)
     tokens_val_b0 = build_tokens_df(df_val_b0)
     labels_train_b0 = df_train_b0["emotion_4class"]
@@ -347,12 +397,17 @@ def main() -> None:
     print(diag_i.to_string())
 
     print("\n=== Bảng chẩn đoán (ii): tertile ENERGY x lớp trong k=3 và k>=2 (TRAIN) ===")
-    if adopt_per_speaker:
-        tertile_mode = "per_speaker"
-        energy_tertile = tertile_labels_per_speaker(df_train_b0)
-    else:
-        tertile_mode = "global"
-        energy_tertile = tertile_labels_global(df_train_b0["energy_mean"])
+    print("Ngưỡng tertile tính trên TOÀN BỘ câu train trước, rồi mới đối chiếu với nhóm k.")
+    try:
+        if adopt_per_speaker:
+            tertile_mode = "per_speaker"
+            energy_tertile = tertile_labels_per_speaker(df_train_b0)
+        else:
+            tertile_mode = "global"
+            energy_tertile = tertile_labels_global(df_train_b0["energy_mean"])
+    except TertileSplitError as exc:
+        print(f"\n[DỪNG] {exc}")
+        sys.exit(1)
     print(f"Tertile mode: {tertile_mode}")
     diag_ii = {}
     for group_name, mask in [("k=3", pred_train_df["k"] == 3), ("k>=2", pred_train_df["k"] >= 2)]:
@@ -386,6 +441,8 @@ def main() -> None:
         "decomposition_global": decomposition_global,
         "decomposition_b0": decomposition_b0,
         "b0_chosen": chosen,
+        "token_ratios": token_ratios,
+        "override_diff_global_vs_per_speaker": override_diff,
         "diagnostic_i_k_pause_class_train": {str(k): v for k, v in diag_i.to_dict(orient="index").items()},
         "diagnostic_ii_tertile_energy_class_train": {"tertile_mode": tertile_mode, "tables": diag_ii},
         "note_k_definition": "k = so token cao trong {F0,ENERGY,RATE}, khong tinh PAUSE (nac 1, decisions.md:548)",

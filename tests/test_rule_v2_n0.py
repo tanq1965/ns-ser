@@ -9,6 +9,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 from run_rule_v2_n0 import (  # noqa: E402
+    TertileSplitError,
     build_predictions_df,
     build_tokens_df,
     check_pause_fallback_rule,
@@ -143,3 +144,21 @@ def test_tertile_labels_per_speaker_independent_per_group():
     b_labels = labels[df["speaker_id"] == "B"]
     assert set(a_labels.unique()) == {"LOW", "MID", "HIGH"}
     assert set(b_labels.unique()) == {"LOW", "MID", "HIGH"}
+
+
+def test_tertile_labels_global_raises_on_duplicate_edges():
+    # Toan bo gia tri giong nhau -> khong the chia 3 nhom (khong duoc lang le gop).
+    energy = pd.Series([1.0] * 9)
+    with pytest.raises(TertileSplitError):
+        tertile_labels_global(energy)
+
+
+def test_tertile_labels_per_speaker_raises_when_one_speaker_fails():
+    df = pd.DataFrame(
+        {
+            "speaker_id": ["A"] * 9 + ["B"] * 9,
+            "energy_mean": list(range(9)) + [5.0] * 9,  # speaker B toan gia tri giong nhau
+        }
+    )
+    with pytest.raises(TertileSplitError):
+        tertile_labels_per_speaker(df)
