@@ -573,3 +573,23 @@ Quy tắc chọn (chỉ dùng train, 5 fold theo hội thoại, cùng cách chia
 - Bảng gán C4 theo dữ liệu (cả hai bản): (cao, ngắn) ANGER, (cao, dài) ANGER, (thấp, ngắn) SAD, (thấp, dài) SAD.
 - Bảng chẩn đoán train cho nấc 1: rule_v2_n0.json, diagnostic_i_k_pause_class_train và diagnostic_ii_tertile_energy_class_train.
 - Kiểm độc lập (scripts/verify_decomposition.py, run_20261117T170246Z/verify_decomposition_report.json): đạt cả 4 mục trên train và val — id câu khớp metadata (3.553 / 737), nhãn khớp 100%, luật v1 viết lại độc lập trùng infer() 100%, UA và recall từng lớp tính lại lệch 0.
+
+## 2026-11-18 — Kết quả nấc 1 luật v2 (luật nhiều mức)
+
+Chọn bộ luật (train, 5 fold theo dialog_id, mọi ngưỡng fit trên phần fit; experiments/results/rule_v2_n1_fold_select.json, commit 0a086b9, git_dirty = False):
+- UA infer() trung bình ± độ lệch chuẩn: R1 0,345 ± 0,031; R2-A 0,340 ± 0,023; R2-A' 0,377 ± 0,018; R2-B(A) 0,352 ± 0,025; R2-B(A') 0,407 ± 0,019; R2-C(B,A) 0,322 ± 0,023; R2-C(B,A') 0,377 ± 0,015.
+- Chuỗi chọn: A' thắng A 5/5; A' thắng R1 4/5; R2-B(A') thắng A' 5/5; R2-C thắng R2-B(A') 0/5 → chọn R2-B(A'): k ≥ 2 và ENERGY_TOP_TERTILE → ANGER; k ≥ 2 và ENERGY_LOWER_TERTILES → HAPPY; k = 1 → NEUTRAL; k = 0 → SAD.
+- Sửa trong quá trình: lần chạy đầu dùng ngưỡng RATE tính trên toàn train trong vòng fold; đã sửa để fit trên phần fit; số fold thắng và bộ được chọn không đổi.
+
+Val (một lần, experiments/runs/run_20261117T181641Z):
+- UA: R1 28,9 → R2-B(A') 36,2; chênh +7,3 điểm, CI bootstrap ghép cặp theo dialog_id [−3,8; +14,4] (chứa 0).
+- Recall ANGER / HAPPY / NEUTRAL / SAD: R1 31,5 / 31,2 / 30,5 / 22,5; R2-B(A') 57,9 / 14,9 / 32,2 / 40,0. HAPPY bị dự đoán thành ANGER 64/141 câu.
+- Gán theo dữ liệu ở 8 ô k × PAUSE: val 40,1 (ánh xạ thu về k ≥ 2 → ANGER, k ≤ 1 → SAD, trùng C4); khoảng cách tới infer() 3,8 điểm (R1: 11,2).
+- Kiểm độc lập (verify_decomposition.py --rule-set r2b_on_a_prime): đạt (a)–(e) trên train và val. Token val khớp B0 (0 lệch); UA val R1 tái lập lệch 0.
+
+Giới hạn:
+- CI chênh lệch chứa 0.
+- Tách HAPPY/ANGER bằng tertile năng lượng là giả thuyết yếu; recall HAPPY thấp.
+- Trace hiện in mọi luật trung gian đã kích hoạt, kể cả concept bộ luật không dùng (vd AROUSAL_MID cùng HIGH_AROUSAL) → cần lọc trace theo chuỗi suy diễn dẫn tới kết luận.
+
+Commit code: 52387d52.
