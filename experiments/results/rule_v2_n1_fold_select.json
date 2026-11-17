@@ -1,0 +1,141 @@
+{
+  "git_commit": "9877f09fb3b3b24021a38400e87519c7b2dd4706",
+  "git_dirty": true,
+  "run_timestamp_utc": "2026-11-17T18:05:50.344961+00:00",
+  "n_folds": 5,
+  "seed": 2026,
+  "rate_pause_info_per_fold": [
+    {
+      "rate_threshold_fit": 5.238808098089535,
+      "pause_median_fit": 0.0,
+      "pause_rule": ">0 (du phong, trung vi fit = 0)"
+    },
+    {
+      "rate_threshold_fit": 5.208333333333334,
+      "pause_median_fit": 0.0,
+      "pause_rule": ">0 (du phong, trung vi fit = 0)"
+    },
+    {
+      "rate_threshold_fit": 5.272727272727272,
+      "pause_median_fit": 0.0,
+      "pause_rule": ">0 (du phong, trung vi fit = 0)"
+    },
+    {
+      "rate_threshold_fit": 5.185185185185185,
+      "pause_median_fit": 0.0,
+      "pause_rule": ">0 (du phong, trung vi fit = 0)"
+    },
+    {
+      "rate_threshold_fit": 5.230125523012553,
+      "pause_median_fit": 0.0,
+      "pause_rule": ">0 (du phong, trung vi fit = 0)"
+    }
+  ],
+  "per_fold_ua": {
+    "R1": {
+      "per_fold": [
+        0.3409425245508039,
+        0.38354565152420805,
+        0.3687648642938359,
+        0.3348146879756469,
+        0.2948338516433011
+      ],
+      "mean": 0.3445803159975592,
+      "std": 0.030615360465038394
+    },
+    "r2a": {
+      "per_fold": [
+        0.3299598527935765,
+        0.3001942618051404,
+        0.35306603029633926,
+        0.369037163876205,
+        0.3466108311448648
+      ],
+      "mean": 0.3397736279832252,
+      "std": 0.023420615917685933
+    },
+    "r2a_prime": {
+      "per_fold": [
+        0.38555709168913466,
+        0.3426628810520024,
+        0.3810348216213855,
+        0.38627143581938106,
+        0.39143303286251685
+      ],
+      "mean": 0.3773918526088841,
+      "std": 0.017675098634913143
+    },
+    "r2b_on_a": {
+      "per_fold": [
+        0.32358230177316827,
+        0.3274120037406243,
+        0.36447939516919553,
+        0.39224873160832063,
+        0.35210719508871735
+      ],
+      "mean": 0.3519659254760052,
+      "std": 0.02525009512002296
+    },
+    "r2b_on_a_prime": {
+      "per_fold": [
+        0.3944856631177061,
+        0.38550562298748625,
+        0.40252112164109777,
+        0.44146549974632165,
+        0.4086197401177173
+      ],
+      "mean": 0.40651952952206577,
+      "std": 0.01912075936528292
+    },
+    "r2c_on_b_a": {
+      "per_fold": [
+        0.30202285832365733,
+        0.3154013940574205,
+        0.3548210115077692,
+        0.34234132420091323,
+        0.29634726417334595
+      ],
+      "mean": 0.32218677045262123,
+      "std": 0.022766222769551064
+    },
+    "r2c_on_b_a_prime": {
+      "per_fold": [
+        0.37292621966819517,
+        0.3734950133042824,
+        0.39286273797967136,
+        0.39155809233891425,
+        0.35285980920234594
+      ],
+      "mean": 0.37674037449868186,
+      "std": 0.01466190241020235
+    }
+  },
+  "rule_1_a_vs_a_prime": {
+    "a_prime_wins": 5,
+    "chosen": "r2a_prime"
+  },
+  "rule_2_chain": {
+    "chosen": "r2b_on_a_prime",
+    "steps": [
+      {
+        "incumbent": "R1",
+        "challenger": "r2a_prime",
+        "n_wins": 4,
+        "replaced": true
+      },
+      {
+        "incumbent": "r2a_prime",
+        "challenger": "r2b_on_a_prime",
+        "n_wins": 5,
+        "replaced": true
+      },
+      {
+        "incumbent": "r2b_on_a_prime",
+        "challenger": "r2c_on_b_a_prime",
+        "n_wins": 0,
+        "replaced": false
+      }
+    ]
+  },
+  "final_chosen_rule_set": "r2b_on_a_prime"
+}

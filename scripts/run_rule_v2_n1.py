@@ -49,17 +49,19 @@ TOLERANCE = 1e-4
 
 def load_b0_train_with_energy() -> pd.DataFrame:
     """Đọc predictions_train.csv (token B0: tok_F0/ENERGY/RATE/PAUSE, đã kiểm
-    độc lập ở Bước 3) + energy_mean/speaker_id từ features_train_sylber.csv
-    (để tính tertile ENERGY trên TOÀN train)."""
+    độc lập ở Bước 3) + f0_mean/energy_mean/speaker_id từ features_train_sylber.csv
+    (f0_mean/energy_mean cần cho Bước 2a — refit ngưỡng theo người nói mỗi fold
+    qua per_speaker_thresholds/global_median_thresholds, các hàm đó đọc đúng tên
+    cột f0_mean/energy_mean theo DIMENSION_TO_RAW_COL của x_rule.py)."""
     pred = pd.read_csv(N0_RUN_DIR / "predictions_train.csv")
     feat = pd.read_csv(REPO_ROOT / "data" / "iemocap" / "features_train_sylber.csv")
-    merged = pred[["audio_id", "emotion_4class", "tok_F0", "tok_ENERGY", "tok_RATE", "tok_PAUSE"]].merge(
-        feat[["audio_id", "speaker_id", "energy_mean"]], on="audio_id", how="left"
-    )
+    merged = pred[
+        ["audio_id", "dialog_id", "emotion_4class", "tok_F0", "tok_ENERGY", "tok_RATE", "tok_PAUSE"]
+    ].merge(feat[["audio_id", "speaker_id", "f0_mean", "energy_mean"]], on="audio_id", how="left")
     if len(merged) != len(pred):
         raise ValueError("merge voi features_train_sylber.csv doi so dong")
-    if merged["speaker_id"].isna().any() or merged["energy_mean"].isna().any():
-        raise ValueError("thieu speaker_id/energy_mean sau khi ghep")
+    if merged[["speaker_id", "f0_mean", "energy_mean"]].isna().any().any():
+        raise ValueError("thieu speaker_id/f0_mean/energy_mean sau khi ghep")
     return merged
 
 
