@@ -527,3 +527,38 @@ Chưa có CI cho chênh lệch UA giữa các phiên bản.
 Nhận xét (giả thuyết, chưa kiểm): token đo đúng hơn (RATE, PAUSE đạt G1) không làm infer() tăng;
 mất mát chính nằm ở bước luật gán ô (Δ2) và ở trần của 4 token nhị phân (C16 khoảng 46%).
 Chưa sửa luật; chưa chạy 5 fold [X]; chưa chạy test.
+
+## 2026-11-17
+
+- Duyệt cách đo PAUSE_f2 và RATE bằng Sylber (đạt G1–G4 trên train; xem các entry ngày 2026-11-10).
+- Luật v2: đồng ý nhận định luật hiện tại còn đơn giản, góp ý "làm mịn bước rule", không chỉ định cách làm; nhóm tự chốt thiết kế.
+- Hệ E2E: được dùng HuBERT hoặc wav2vec2 nếu đủ thời gian.
+- So sánh 3 hệ thống: được dời.
+- Việc treo: tình trạng sử dụng tập test (Session 5) cần xác nhận trước khi báo cáo bất kỳ kết quả test nào của luật v2.
+
+## 2026-11-17 — Luật v2 "làm mịn": nấc 0 (nền) và nấc 1 (luật nhiều mức) — đăng ký trước khi chạy
+
+Căn cứ: góp ý GVHD 2026-11-11 (luật hiện tại còn đơn giản); kết quả phân rã với RATE Sylber (C4 gán theo dữ liệu: ANGER, ANGER, SAD, SAD — PAUSE không đổi lớp đa số ở ô nào; HAPPY và NEUTRAL không là lớp đa số ở ô nào).
+
+Nấc 0 — nền, chỉ đổi token, giữ luật v1:
+- Token: RATE_FAST từ rate_sylber; PAUSE_LONG từ pause_f2 (giữ quy tắc dự phòng: nếu trung vị train = 0 thì PAUSE_LONG khi > 0); F0_HIGH, ENERGY_HIGH như cũ.
+- Chạy lại 5 fold [X] (theo hội thoại, trên train) với token mới. Áp dụng ngưỡng theo người nói cho F0/ENERGY nếu thắng ≥ 4/5 fold, như prereg.
+- Báo C16/C4/infer() trên val với token đã chốt → mốc B0.
+
+Nấc 1 — luật nhiều mức (crisp). Ký hiệu k = số token cao trong {F0, ENERGY, RATE}, k ∈ {0, 1, 2, 3}:
+- R1 (tham chiếu): luật v1.
+- R2-A: k = 3 → ANGER; k = 0 → SAD; còn lại → NEUTRAL.
+- R2-A': k ≥ 2 → ANGER; k = 0 → SAD; k = 1 → NEUTRAL.
+- R2-B: R2-A hoặc R2-A' (bản được chọn) + trong nhóm arousal cao: ENERGY thuộc 1/3 cao nhất (ngưỡng tính trên train, cùng chuẩn hoá với nấc 0) → ANGER, còn lại → HAPPY. Giả thuyết yếu: Juslin & Laukka (2003) Table 11 ghi cường độ của giận cao hơn vui; Table 7 (chỉ giọng nói) không cho thấy rõ.
+- R2-C: R2-B + trong nhóm k = 0: PAUSE_LONG → SAD, PAUSE_SHORT → NEUTRAL (Table 8: buồn ngắt nhiều, 11/12 nghiên cứu).
+- Ràng buộc: tối đa 6 luật; mỗi luật có hướng từ tài liệu hoặc ghi rõ là lựa chọn thiết kế; ontology thêm mức AROUSAL_MID; infer() in trace gồm các luật đã kích hoạt.
+
+Quy tắc chọn (chỉ dùng train, 5 fold theo hội thoại, cùng cách chia với [X]):
+1. R2-A so với R2-A': chọn bản thắng ≥ 4/5 fold về UA; nếu không bản nào thắng ≥ 4/5 thì chọn R2-A.
+2. Thứ tự đơn giản: R1 < R2-A(') < R2-B < R2-C. Bộ phức tạp hơn chỉ thay bộ đơn giản hơn ngay trước nó khi thắng ≥ 4/5 fold về UA.
+3. Báo UA trung bình ± độ lệch chuẩn qua 5 fold cho mọi bộ.
+
+Đánh giá trên val (một lần, chỉ cho bộ được chọn và R1):
+- UA, recall từng lớp, confusion matrix; chênh lệch UA (chọn − R1) với CI bootstrap theo dialog_id, n_boot 1000, seed 2026.
+- Trần gán theo dữ liệu ở cùng mức chi tiết (ô k × PAUSE, 8 ô) và khoảng cách đến infer().
+- Không chạy test.
