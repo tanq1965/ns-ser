@@ -1,7 +1,7 @@
 {
-  "git_commit": "9877f09fb3b3b24021a38400e87519c7b2dd4706",
-  "git_dirty": true,
-  "run_timestamp_utc": "2026-11-17T18:05:50.344961+00:00",
+  "git_commit": "0a086b928663d15382eb9fa76a663165e46dcbc9",
+  "git_dirty": false,
+  "run_timestamp_utc": "2026-11-17T18:11:50.422421+00:00",
   "n_folds": 5,
   "seed": 2026,
   "rate_pause_info_per_fold": [

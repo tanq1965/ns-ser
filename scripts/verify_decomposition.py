@@ -247,8 +247,8 @@ def check_decomposition_metrics(
     return report
 
 
-def verify_run(run_dir: Path, metadata_path: Path, rule_set: str = "v1") -> dict:
-    with (run_dir / "rule_v2_n0.json").open(encoding="utf-8") as f:
+def verify_run(run_dir: Path, metadata_path: Path, rule_set: str = "v1", result_file: str = "rule_v2_n0.json") -> dict:
+    with (run_dir / result_file).open(encoding="utf-8") as f:
         run_json = json.load(f)
     decomposition_b0 = run_json["decomposition_b0"]
 
@@ -300,12 +300,17 @@ def main() -> None:
         choices=["v1", *RULE_V2_VARIANTS],
         help="Bộ luật để kiểm độc lập ở mục (c) — 'v1' (mặc định, nấc 0) hoặc 1 trong 6 bộ nấc 1.",
     )
+    parser.add_argument(
+        "--result-file",
+        default="rule_v2_n0.json",
+        help="Tên file JSON kết quả trong run-dir (mặc định 'rule_v2_n0.json'; dùng 'rule_v2_n1.json' cho run nấc 1).",
+    )
     args = parser.parse_args()
 
     run_dir = (REPO_ROOT / args.run_dir) if not Path(args.run_dir).is_absolute() else Path(args.run_dir)
     metadata_path = (REPO_ROOT / args.metadata) if not Path(args.metadata).is_absolute() else Path(args.metadata)
 
-    result = verify_run(run_dir, metadata_path, rule_set=args.rule_set)
+    result = verify_run(run_dir, metadata_path, rule_set=args.rule_set, result_file=args.result_file)
 
     for split in ("train", "val"):
         print(f"\n=== {split.upper()} ===")
