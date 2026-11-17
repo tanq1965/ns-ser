@@ -1,0 +1,17 @@
+- id: R_ANGER_R2A_PRIME
+  type: all
+  inputs: [HIGH_AROUSAL]
+  conclusion: ANGER
+  explanation: "R2-A': k>=2 -> ANGER."
+
+- id: R_SAD_R2A_PRIME
+  type: all
+  inputs: [AROUSAL_ALL_LOW]
+  conclusion: SAD
+  explanation: "R2-A': k=0 -> SAD."
+
+- id: R_NEUTRAL_R2A_PRIME
+  type: all
+  inputs: [AROUSAL_MID_STRICT]
+  conclusion: NEUTRAL
+  explanation: "R2-A': k=1 -> NEUTRAL."

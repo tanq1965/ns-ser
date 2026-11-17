@@ -8,11 +8,15 @@ Kiểm:
 (a) audio_id không thiếu/thừa/trùng so với metadata.csv (lọc split ngay khi
     đọc, KHÔNG đối chiếu features_*_sylber.csv, KHÔNG đọc/đếm/in dòng test).
 (b) nhãn (emotion_4class) trong predictions khớp metadata.csv từng dòng.
-(c) luật v1 viết lại ĐỘC LẬP (không copy code reasoning) trùng cột
-    pred_infer (của B0) 100%.
+(c) luật ĐỘC LẬP (không copy code reasoning) trùng cột pred_infer 100% — mặc
+    định luật v1 (nấc 0); `--rule-set <variant>` đổi sang 1 trong 6 bộ luật
+    nấc 1 (docs/decisions.md:548-553) viết độc lập ở `independent_rule_v2_label`.
 (d) tính lại UA, recall từng lớp cho C16/C4/infer (độc lập, không copy
     ua_score/recall_per_class) trên train và val, so với decomposition_b0
     trong rule_v2_n0.json, lệch phải <= 1e-12.
+(e) pred_C16/pred_C4 không có NaN (bộ mapping có fallback đủ 16/4 ô nên lẽ ra
+    không bao giờ NaN — NaN ở đây là dấu hiệu lỗi, không phải no_match hợp lệ
+    như pred_infer).
 """
 
 from __future__ import annotations
@@ -105,6 +109,97 @@ def check_rule_v1_independent(pred_df: pd.DataFrame) -> dict:
     }
 
 
+RULE_V2_VARIANTS = ("r2a", "r2a_prime", "r2b_on_a", "r2b_on_a_prime", "r2c_on_b_a_prime", "r2c_on_b_a")
+
+
+def independent_rule_v2_label(
+    variant: str, f0: np.ndarray, energy: np.ndarray, rate: np.ndarray, pause: np.ndarray, energy_top3: np.ndarray
+) -> np.ndarray:
+    """Viết lại ĐỘC LẬP (không gọi reasoning.infer, không đọc knowledge/v2/*.yaml)
+    1 trong 6 bộ luật nấc 1 (docs/decisions.md:548-553), vector hoá bằng numpy.
+    k = số token cao trong {F0,ENERGY,RATE} (không tính PAUSE)."""
+    k = f0.astype(int) + energy.astype(int) + rate.astype(int)
+    pause_long = pause.astype(int) == 1
+    top3 = energy_top3.astype(int) == 1
+
+    labels = np.empty(len(f0), dtype=object)
+
+    if variant == "r2a":
+        labels[k == 3] = "ANGER"
+        labels[k == 0] = "SAD"
+        labels[(k == 1) | (k == 2)] = "NEUTRAL"
+    elif variant == "r2a_prime":
+        labels[k >= 2] = "ANGER"
+        labels[k == 0] = "SAD"
+        labels[k == 1] = "NEUTRAL"
+    elif variant == "r2b_on_a":
+        labels[(k == 3) & top3] = "ANGER"
+        labels[(k == 3) & ~top3] = "HAPPY"
+        labels[k == 0] = "SAD"
+        labels[(k == 1) | (k == 2)] = "NEUTRAL"
+    elif variant == "r2b_on_a_prime":
+        labels[(k >= 2) & top3] = "ANGER"
+        labels[(k >= 2) & ~top3] = "HAPPY"
+        labels[k == 0] = "SAD"
+        labels[k == 1] = "NEUTRAL"
+    elif variant == "r2c_on_b_a_prime":
+        labels[(k >= 2) & top3] = "ANGER"
+        labels[(k >= 2) & ~top3] = "HAPPY"
+        labels[(k == 0) & pause_long] = "SAD"
+        labels[(k == 0) & ~pause_long] = "NEUTRAL"
+        labels[k == 1] = "NEUTRAL"
+    elif variant == "r2c_on_b_a":
+        labels[(k == 3) & top3] = "ANGER"
+        labels[(k == 3) & ~top3] = "HAPPY"
+        labels[(k == 0) & pause_long] = "SAD"
+        labels[(k == 0) & ~pause_long] = "NEUTRAL"
+        labels[(k == 1) | (k == 2)] = "NEUTRAL"
+    else:
+        raise ValueError(f"Bộ luật không nhận diện được: {variant!r} (phải thuộc {RULE_V2_VARIANTS})")
+
+    return labels
+
+
+def check_rule_v2_independent(pred_df: pd.DataFrame, variant: str) -> dict:
+    if "energy_top_tertile" not in pred_df.columns:
+        raise ValueError(
+            f"predictions thiếu cột 'energy_top_tertile' — cần để kiểm độc lập bộ luật nấc 1 {variant!r}."
+        )
+    recomputed = independent_rule_v2_label(
+        variant,
+        pred_df["tok_F0"].to_numpy(),
+        pred_df["tok_ENERGY"].to_numpy(),
+        pred_df["tok_RATE"].to_numpy(),
+        pred_df["tok_PAUSE"].to_numpy(),
+        pred_df["energy_top_tertile"].to_numpy(),
+    )
+    actual = pred_df["pred_infer"].to_numpy(dtype=object)
+    mismatch_mask = recomputed != actual
+    return {
+        "rule_set": variant,
+        "n_total": int(len(pred_df)),
+        "n_mismatch": int(mismatch_mask.sum()),
+        "mismatch_audio_ids": pred_df.loc[mismatch_mask, "audio_id"].tolist()[:10],
+        "passed": bool(mismatch_mask.sum() == 0),
+    }
+
+
+def check_no_nan_predictions(pred_df: pd.DataFrame) -> dict:
+    """pred_C16/pred_C4 luôn có fallback đủ 16/4 ô (c16_mapping_with_fallback/
+    c4_mapping_with_fallback) nên KHÔNG BAO GIỜ hợp lệ là NaN — khác pred_infer
+    (no_match hợp lệ). NaN ở C16/C4 là dấu hiệu lỗi, không phải kết quả bình thường."""
+    n_nan_c16 = int(pred_df["pred_C16"].isna().sum())
+    n_nan_c4 = int(pred_df["pred_C4"].isna().sum())
+    return {
+        "n_total": int(len(pred_df)),
+        "n_nan_pred_C16": n_nan_c16,
+        "n_nan_pred_C4": n_nan_c4,
+        "nan_audio_ids_C16": pred_df.loc[pred_df["pred_C16"].isna(), "audio_id"].tolist()[:10],
+        "nan_audio_ids_C4": pred_df.loc[pred_df["pred_C4"].isna(), "audio_id"].tolist()[:10],
+        "passed": bool(n_nan_c16 == 0 and n_nan_c4 == 0),
+    }
+
+
 def independent_ua_recall(y_true: np.ndarray, y_pred: np.ndarray, class_order=CLASS_ORDER) -> Tuple[float, Dict[str, float]]:
     """Tính lại UA/recall ĐỘC LẬP (không gọi evaluation.decomposition.ua_score
     / recall_per_class) — recall = số dự đoán đúng / số thật của lớp; UA =
@@ -152,36 +247,42 @@ def check_decomposition_metrics(
     return report
 
 
-def verify_run(run_dir: Path, metadata_path: Path) -> dict:
+def verify_run(run_dir: Path, metadata_path: Path, rule_set: str = "v1") -> dict:
     with (run_dir / "rule_v2_n0.json").open(encoding="utf-8") as f:
         run_json = json.load(f)
     decomposition_b0 = run_json["decomposition_b0"]
 
-    result = {"run_dir": str(run_dir), "b0_chosen": run_json["b0_chosen"]}
+    result = {"run_dir": str(run_dir), "b0_chosen": run_json["b0_chosen"], "rule_set_checked": rule_set}
     for split in ("train", "val"):
         pred_df = pd.read_csv(run_dir / f"predictions_{split}.csv")
         meta_split = load_metadata_split(metadata_path, split)
 
         ids_check = check_utterance_ids(pred_df, meta_split)
         labels_check = check_labels_match_metadata(pred_df, meta_split)
-        rule_check = check_rule_v1_independent(pred_df)
+        rule_check = (
+            check_rule_v1_independent(pred_df)
+            if rule_set == "v1"
+            else check_rule_v2_independent(pred_df, rule_set)
+        )
         metrics_check = check_decomposition_metrics(
             pred_df,
             decomposition_b0[f"ua_{split}"],
             decomposition_b0[f"recall_{split}"],
         )
+        nan_check = check_no_nan_predictions(pred_df)
 
         result[split] = {
             "a_utterance_ids": ids_check,
             "b_labels_match_metadata": labels_check,
-            "c_rule_v1_independent": rule_check,
+            "c_rule_independent": rule_check,
             "d_ua_recall_recomputed": metrics_check,
+            "e_no_nan_c16_c4": nan_check,
         }
 
     result["overall_passed"] = all(
         result[split][key]["passed"]
         for split in ("train", "val")
-        for key in ("a_utterance_ids", "b_labels_match_metadata", "c_rule_v1_independent", "d_ua_recall_recomputed")
+        for key in ("a_utterance_ids", "b_labels_match_metadata", "c_rule_independent", "d_ua_recall_recomputed", "e_no_nan_c16_c4")
     )
     return result
 
@@ -193,19 +294,26 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-dir", required=True)
     parser.add_argument("--metadata", default="data/iemocap/metadata.csv")
+    parser.add_argument(
+        "--rule-set",
+        default="v1",
+        choices=["v1", *RULE_V2_VARIANTS],
+        help="Bộ luật để kiểm độc lập ở mục (c) — 'v1' (mặc định, nấc 0) hoặc 1 trong 6 bộ nấc 1.",
+    )
     args = parser.parse_args()
 
     run_dir = (REPO_ROOT / args.run_dir) if not Path(args.run_dir).is_absolute() else Path(args.run_dir)
     metadata_path = (REPO_ROOT / args.metadata) if not Path(args.metadata).is_absolute() else Path(args.metadata)
 
-    result = verify_run(run_dir, metadata_path)
+    result = verify_run(run_dir, metadata_path, rule_set=args.rule_set)
 
     for split in ("train", "val"):
         print(f"\n=== {split.upper()} ===")
         for key, label in [
             ("a_utterance_ids", "(a) utterance_id"),
             ("b_labels_match_metadata", "(b) nhãn khớp metadata"),
-            ("c_rule_v1_independent", "(c) luật v1 độc lập vs infer()"),
+            ("c_rule_independent", f"(c) luật [{args.rule_set}] độc lập vs infer()"),
+            ("e_no_nan_c16_c4", "(e) pred_C16/pred_C4 không NaN"),
         ]:
             check = result[split][key]
             print(f"{label}: {'ĐẠT' if check['passed'] else 'LỆCH'}")

@@ -11,9 +11,12 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 from verify_decomposition import (  # noqa: E402
     check_decomposition_metrics,
     check_labels_match_metadata,
+    check_no_nan_predictions,
     check_rule_v1_independent,
+    check_rule_v2_independent,
     check_utterance_ids,
     independent_infer_rule,
+    independent_rule_v2_label,
     independent_ua_recall,
 )
 
@@ -175,3 +178,70 @@ def test_check_decomposition_metrics_catches_tampered_saved_value():
     report = check_decomposition_metrics(pred_df, saved_ua, saved_recall)
     assert not report["passed"]
     assert not report["C16"]["passed"]
+
+
+# --- (e) pred_C16/pred_C4 khong NaN ---
+
+
+def test_check_no_nan_predictions_passes_on_clean_data():
+    report = check_no_nan_predictions(_base_pred_df())
+    assert report["passed"]
+    assert report["n_nan_pred_C16"] == 0
+    assert report["n_nan_pred_C4"] == 0
+
+
+def test_check_no_nan_predictions_catches_nan_c16():
+    pred_df = _base_pred_df()
+    pred_df.loc[0, "pred_C16"] = np.nan
+    report = check_no_nan_predictions(pred_df)
+    assert not report["passed"]
+    assert report["n_nan_pred_C16"] == 1
+    assert "a1" in report["nan_audio_ids_C16"]
+
+
+# --- kiem doc lap bo luat nac 1 (--rule-set) ---
+
+
+def _base_pred_df_v2() -> pd.DataFrame:
+    df = _base_pred_df()
+    # a1: k=3 (F0=1,EN=1,RATE=1) -> r2b_on_a voi energy_top_tertile=1 -> ANGER
+    # a2: k=2 (F0=1,EN=1,RATE=0) -> k thuoc {1,2} -> NEUTRAL
+    # a3: k=0 (F0=0,EN=0,RATE=0), pause=0 -> SAD (r2b_on_a KHONG tach k=0 theo PAUSE, khac r2c)
+    # a4: k=0 (F0=0,EN=0,RATE=0), pause=1 -> SAD (cung nhu a3, PAUSE khong anh huong o r2b_on_a)
+    df["energy_top_tertile"] = [1, 0, 0, 0]
+    df["pred_infer"] = ["ANGER", "NEUTRAL", "SAD", "SAD"]  # dung theo r2b_on_a cho tung dong
+    return df
+
+
+def test_independent_rule_v2_label_r2b_on_a_matches_hand_derivation():
+    df = _base_pred_df_v2()
+    result = independent_rule_v2_label(
+        "r2b_on_a",
+        df["tok_F0"].to_numpy(),
+        df["tok_ENERGY"].to_numpy(),
+        df["tok_RATE"].to_numpy(),
+        df["tok_PAUSE"].to_numpy(),
+        df["energy_top_tertile"].to_numpy(),
+    )
+    assert list(result) == list(df["pred_infer"])
+
+
+def test_check_rule_v2_independent_passes_on_clean_data():
+    report = check_rule_v2_independent(_base_pred_df_v2(), "r2b_on_a")
+    assert report["passed"]
+    assert report["n_mismatch"] == 0
+
+
+def test_check_rule_v2_independent_catches_mismatch():
+    df = _base_pred_df_v2()
+    df.loc[0, "pred_infer"] = "HAPPY"  # dung la ANGER (k=3, energy_top_tertile=1)
+    report = check_rule_v2_independent(df, "r2b_on_a")
+    assert not report["passed"]
+    assert report["n_mismatch"] == 1
+    assert "a1" in report["mismatch_audio_ids"]
+
+
+def test_check_rule_v2_independent_raises_without_energy_top_tertile_column():
+    df = _base_pred_df()  # khong co cot energy_top_tertile
+    with pytest.raises(ValueError):
+        check_rule_v2_independent(df, "r2b_on_a")

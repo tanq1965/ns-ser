@@ -1,0 +1,37 @@
+- id: R_AROUSAL_ALL_HIGH
+  type: all
+  inputs: [F0_HIGH, ENERGY_HIGH, RATE_FAST]
+  conclusion: AROUSAL_ALL_HIGH
+  explanation: "Cả 3 đặc trưng (F0, energy, tốc độ nói) đều ở mức cao — k=3 theo entry nấc 1 (docs/decisions.md:548)."
+
+- id: R_AROUSAL_ALL_LOW
+  type: all
+  inputs: [F0_LOW, ENERGY_LOW, RATE_SLOW]
+  conclusion: AROUSAL_ALL_LOW
+  explanation: "Cả 3 đặc trưng đều ở mức thấp — k=0 theo entry nấc 1."
+
+- id: R_AROUSAL_ANY_HIGH
+  type: threshold
+  inputs: [F0_HIGH, ENERGY_HIGH, RATE_FAST]
+  min_matches: 1
+  conclusion: AROUSAL_ANY_HIGH
+  explanation: "Ít nhất 1/3 đặc trưng ở mức cao — k>=1, dùng để ghép với AROUSAL_ANY_LOW suy ra k thuộc {1,2} (AROUSAL_MID) mà không cần phép NOT."
+
+- id: R_AROUSAL_ANY_LOW
+  type: threshold
+  inputs: [F0_LOW, ENERGY_LOW, RATE_SLOW]
+  min_matches: 1
+  conclusion: AROUSAL_ANY_LOW
+  explanation: "Ít nhất 1/3 đặc trưng ở mức thấp — k<=2, dùng để ghép với AROUSAL_ANY_HIGH suy ra k thuộc {1,2} (AROUSAL_MID) mà không cần phép NOT."
+
+- id: R_AROUSAL_MID
+  type: all
+  inputs: [AROUSAL_ANY_HIGH, AROUSAL_ANY_LOW]
+  conclusion: AROUSAL_MID
+  explanation: "k thuộc {1,2} (vừa có ít nhất 1 đặc trưng cao, vừa có ít nhất 1 đặc trưng thấp) — dùng cho nhánh NEUTRAL 'còn lại' của R2-A, suy ra bằng giao 2 fact threshold thay vì phép NOT (reasoning.py không hỗ trợ NOT)."
+
+- id: R_AROUSAL_MID_STRICT
+  type: all
+  inputs: [LOW_AROUSAL, AROUSAL_ANY_HIGH]
+  conclusion: AROUSAL_MID_STRICT
+  explanation: "k=1 chính xác (LOW_AROUSAL tức k<=1, giao với ít nhất 1 đặc trưng cao) — dùng cho nhánh NEUTRAL của R2-A' (k=1), khác AROUSAL_MID (k thuộc {1,2}, dùng cho R2-A)."

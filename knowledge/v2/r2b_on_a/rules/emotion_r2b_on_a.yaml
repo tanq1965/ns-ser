@@ -1,0 +1,23 @@
+- id: R_ANGER_R2B_A
+  type: all
+  inputs: [AROUSAL_ALL_HIGH, ENERGY_TOP_TERTILE]
+  conclusion: ANGER
+  explanation: "R2-B trên A: k=3 và ENERGY thuộc 1/3 cao nhất -> ANGER."
+
+- id: R_HAPPY_R2B_A
+  type: all
+  inputs: [AROUSAL_ALL_HIGH, ENERGY_LOWER_TERTILES]
+  conclusion: HAPPY
+  explanation: "R2-B trên A: k=3 và ENERGY không thuộc 1/3 cao nhất -> HAPPY."
+
+- id: R_SAD_R2B_A
+  type: all
+  inputs: [AROUSAL_ALL_LOW]
+  conclusion: SAD
+  explanation: "R2-B trên A: k=0 -> SAD (không đổi so với R2-A)."
+
+- id: R_NEUTRAL_R2B_A
+  type: all
+  inputs: [AROUSAL_MID]
+  conclusion: NEUTRAL
+  explanation: "R2-B trên A: k thuộc {1,2} -> NEUTRAL (không đổi so với R2-A)."
