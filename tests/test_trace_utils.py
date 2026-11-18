@@ -144,7 +144,30 @@ def test_format_minimal_trace_all_type_rule_has_no_count_suffix(kgs):
 #   da luu trong rule_v2_n1.json:r1_ua_val (= gia tri da kiem tai lap o Buoc 2b).
 
 RUN_DIR = REPO_ROOT / "experiments" / "runs" / "run_20261117T181641Z"
+N0_RUN_DIR = REPO_ROOT / "experiments" / "runs" / "run_20261117T170246Z"
 R1_UA_VAL_REFERENCE = 0.2893042200788317
+
+
+def test_infer_regression_r1_per_row_on_n0_predictions_val(kgs):
+    """run_20261117T170246Z (nấc 0, B0) dùng đúng luật v1 (R1) — predictions_val.csv
+    ở đó có pred_infer là CỦA R1 (không như run_20261117T181641Z, nơi pred_infer
+    là của bộ được chọn r2b_on_a_prime)."""
+    pred_path = N0_RUN_DIR / "predictions_val.csv"
+    if not pred_path.exists():
+        pytest.skip(
+            f"Thiếu {pred_path} (experiments/runs/ bị gitignore, chỉ có trên máy đã chạy Bước 2b nấc 0)."
+        )
+    df = pd.read_csv(pred_path)
+    kg = kgs["R1"]
+
+    mismatches = []
+    for row in df.itertuples():
+        facts = _input_fact_names(row.tok_F0, row.tok_ENERGY, row.tok_RATE, row.tok_PAUSE, 0, False)
+        result = infer(_make_concepts(facts), kg)
+        if result.emotion != row.pred_infer:
+            mismatches.append((row.audio_id, result.emotion, row.pred_infer))
+
+    assert mismatches == [], f"R1 (vs nấc 0 B0): {len(mismatches)}/{len(df)} câu lệch: {mismatches[:5]}"
 
 
 def test_infer_regression_r2b_on_a_prime_per_row_on_predictions_val(kgs):
