@@ -593,3 +593,9 @@ Giới hạn:
 - Trace hiện in mọi luật trung gian đã kích hoạt, kể cả concept bộ luật không dùng (vd AROUSAL_MID cùng HIGH_AROUSAL) → cần lọc trace theo chuỗi suy diễn dẫn tới kết luận.
 
 Commit code: 52387d52.
+
+## 2026-11-18 — Trace tối thiểu theo chuỗi suy diễn
+
+- Vấn đề: trace hiện ghi mọi luật đã kích hoạt, kể cả luật trung gian bộ luật không dùng (vd AROUSAL_MID cùng HIGH_AROUSAL trong một trace của R2-B(A')).
+- Quyết định: thêm trace tối thiểu = các bước trên chuỗi suy diễn ngược từ kết luận cảm xúc; luật ngưỡng chỉ ghi các tiền đề thực sự khớp. Giữ nguyên infer() và trace đầy đủ; dự đoán không đổi.
+- Kiểm: trên mọi tổ hợp token của R1 và 6 bộ luật v2, trace tối thiểu kết thúc ở đúng kết luận; mọi tiền đề của mỗi bước là token đầu vào hoặc kết luận của bước trước trong trace; không có bước thừa. Báo độ dài trace trung bình (đầy đủ và tối thiểu) trên val cho R1 và R2-B(A').
