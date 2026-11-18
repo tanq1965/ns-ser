@@ -599,3 +599,10 @@ Commit code: 52387d52.
 - Vấn đề: trace hiện ghi mọi luật đã kích hoạt, kể cả luật trung gian bộ luật không dùng (vd AROUSAL_MID cùng HIGH_AROUSAL trong một trace của R2-B(A')).
 - Quyết định: thêm trace tối thiểu = các bước trên chuỗi suy diễn ngược từ kết luận cảm xúc; luật ngưỡng chỉ ghi các tiền đề thực sự khớp. Giữ nguyên infer() và trace đầy đủ; dự đoán không đổi.
 - Kiểm: trên mọi tổ hợp token của R1 và 6 bộ luật v2, trace tối thiểu kết thúc ở đúng kết luận; mọi tiền đề của mỗi bước là token đầu vào hoặc kết luận của bước trước trong trace; không có bước thừa. Báo độ dài trace trung bình (đầy đủ và tối thiểu) trên val cho R1 và R2-B(A').
+
+## 2026-11-18 — Kết quả trace tối thiểu
+
+- Code: src/reasoning/trace_utils.py (minimal_trace, format_minimal_trace); không sửa engine; dự đoán không đổi (hồi quy từng dòng trên val: R1 0/737 lệch so với run nấc 0; R2-B(A') 0/737 lệch so với run nấc 1).
+- Test: 4 tính chất (kết luận đúng; tiền đề có nguồn; không bước thừa; luật ngưỡng ghi tiền đề khớp thực tế) trên 32 tổ hợp token × 7 bộ luật — đạt.
+- Val, R2-B(A'): độ dài trace đầy đủ → tối thiểu theo k: k=3 4 → 2 (137 câu); k=2 5 → 2 (234); k=1 6 → 4 (231); k=0 4 → 2 (135); trung bình 4,94 → 2,63. R1: 2 → 2.
+- Run: experiments/runs/run_20261118T132633Z (commit f51ac71, git_dirty = False).
