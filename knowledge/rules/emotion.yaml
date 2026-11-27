@@ -10,9 +10,9 @@
   conclusion: HAPPY
   explanation: "Heuristic yếu nhất trong rule set — happy không có tương quan pause rõ ràng như anger trong tài liệu; dùng làm nhánh còn lại để rule set đầy đủ. Dự kiến là nguồn lỗi chính, cần xác nhận ở error analysis Tuần 10-11."
   evidence: weak_heuristic
-  status: hypothesis   # thêm để rule set đủ 4 nhánh, không có cơ sở
-                        # literature trực tiếp cho pause↔happy — dự kiến
-                        # nguồn lỗi chính, cần validate ở error analysis Tuần 10-11
+  status: hypothesis  
+                      
+                      
 
 - id: R_SAD
   type: all

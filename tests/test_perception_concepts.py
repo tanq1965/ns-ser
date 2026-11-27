@@ -1,6 +1,12 @@
 import pytest
 
-from perception.concepts import fit_thresholds, load_thresholds, predict_concepts, save_thresholds
+from perception.concepts import (
+    compute_speaker_f0_baseline,
+    fit_thresholds,
+    load_thresholds,
+    predict_concepts,
+    save_thresholds,
+)
 from perception.types import AcousticFeatures, Thresholds
 
 
@@ -112,3 +118,58 @@ def test_predict_concepts_loads_default_thresholds_when_none_given(tmp_path, mon
     result = predict_concepts(_features())
 
     assert len(result.concepts) == 4
+
+
+def test_compute_speaker_f0_baseline_groups_by_speaker():
+    features = [_features(f0_mean=v) for v in (190.0, 200.0, 210.0, 90.0, 100.0, 110.0)]
+    speaker_ids = ["A", "A", "A", "B", "B", "B"]
+
+    baselines = compute_speaker_f0_baseline(features, speaker_ids)
+
+    assert baselines == {"A": 200.0, "B": 100.0}
+
+
+def test_compute_speaker_f0_baseline_length_mismatch_raises():
+    with pytest.raises(ValueError):
+        compute_speaker_f0_baseline([_features()], ["A", "B"])
+
+
+def test_fit_thresholds_without_speaker_ids_keeps_old_behaviour():
+    features_list = [_features(f0_mean=v) for v in (100.0, 200.0, 300.0)]
+    thresholds = fit_thresholds(features_list)
+
+    assert thresholds.speaker_normalized is False
+    assert thresholds.f0_dev_threshold == 0.0
+    assert thresholds.f0_mean == 200.0
+
+
+def test_fit_thresholds_with_speaker_ids_fits_on_deviation():
+    # speaker A dao dong quanh 200Hz, speaker B dao dong quanh 100Hz (vd nu/nam) —
+    # neu khong chuan hoa, global median (150Hz) se coi toan bo B la "thap" bat ke
+    # arousal thuc, dung chinh vi du nay de khang dinh fit tren DO LECH, khong Hz tho.
+    features_list = [_features(f0_mean=v) for v in (190.0, 200.0, 210.0, 90.0, 100.0, 110.0)]
+    speaker_ids = ["A", "A", "A", "B", "B", "B"]
+
+    thresholds = fit_thresholds(features_list, speaker_ids=speaker_ids)
+
+    assert thresholds.speaker_normalized is True
+    assert thresholds.f0_dev_threshold == 0.0  # deviation quanh baseline rieng tung speaker, trung vi = 0
+    assert thresholds.f0_mean == 150.0  # fallback Hz tho khong doi, van tinh nhu cu
+
+
+def test_predict_concepts_speaker_normalized_flips_result_vs_raw_hz():
+    thresholds = fit_thresholds(
+        [_features(f0_mean=v) for v in (190.0, 200.0, 210.0, 90.0, 100.0, 110.0)],
+        speaker_ids=["A", "A", "A", "B", "B", "B"],
+    )
+    # speaker A co baseline rieng 200Hz; utterance 195Hz la THAP so voi chinh A
+    # (-5 duoi nguong 0), nhung cao hon global median 150Hz tho.
+    features = _features(f0_mean=195.0)
+
+    normalized = predict_concepts(features, thresholds, speaker_f0_baseline=200.0)
+    raw_fallback = predict_concepts(features, thresholds, speaker_f0_baseline=None)
+
+    f0_token = next(c.name for c in normalized.concepts if c.name.startswith("F0_"))
+    f0_token_raw = next(c.name for c in raw_fallback.concepts if c.name.startswith("F0_"))
+    assert f0_token == "F0_LOW"
+    assert f0_token_raw == "F0_HIGH"

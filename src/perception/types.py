@@ -37,3 +37,9 @@ class Thresholds:
     split: str
     n_samples: int
     fitted_at: str  # ISO date, vd "2026-09-27"
+    # Chuan hoa F0 theo nguoi noi (memory 2026-11-10: global median F0 bi confound voi
+    # gender — nu 207.8Hz vs nam 132.5Hz trung binh). Khi speaker_normalized=True,
+    # predict_concepts() so sanh ĐỘ LỆCH f0_mean so voi baseline rieng cua tung speaker,
+    # khong so raw Hz, voi f0_dev_threshold thay cho f0_mean lam nguong.
+    speaker_normalized: bool = False
+    f0_dev_threshold: float = 0.0

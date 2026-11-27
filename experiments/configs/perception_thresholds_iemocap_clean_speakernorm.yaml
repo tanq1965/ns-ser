@@ -1,0 +1,10 @@
+f0_mean: 160.74379063399604
+energy_mean: 0.013184125069528818
+speaking_rate: 0.8384572512167519
+pause_ratio: 0.15206885684466964
+dataset: IEMOCAP_clean_speakernorm
+split: train
+n_samples: 4290
+fitted_at: '2026-11-27'
+speaker_normalized: true
+f0_dev_threshold: 0.0
