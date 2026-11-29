@@ -1,0 +1,50 @@
+{
+  "dataset": "IEMOCAP clean (Session 5 test), neural affect (Valence/Arousal tu nhan V/A/D thuc)",
+  "run_at": "2026-11-29",
+  "n_train": 4290,
+  "n_test": 1241,
+  "regressor_quality_test": {
+    "valence": {
+      "mae": 0.7828360185806161,
+      "pearson_r": 0.2617365630929196
+    },
+    "arousal": {
+      "mae": 0.4407429713470022,
+      "pearson_r": 0.6565870145675495
+    }
+  },
+  "arousal_median_threshold_train": 3.0,
+  "valence_median_threshold_train": 3.0,
+  "comparison": [
+    {
+      "config": "affect_3level",
+      "acc": 0.3150684931506849,
+      "macro_f1": 0.13375048264911038,
+      "n_errors": 0
+    },
+    {
+      "config": "affect_binary",
+      "acc": 0.43271555197421435,
+      "macro_f1": 0.4298032153077941,
+      "n_errors": 0
+    },
+    {
+      "config": "majority",
+      "acc": 0.30942788074133765,
+      "macro_f1": null,
+      "n_errors": 0
+    },
+    {
+      "config": "rule_v1_f0norm",
+      "acc": 0.34730056406124094,
+      "macro_f1": 0.32865232558608637,
+      "n_errors": 0
+    },
+    {
+      "config": "rule_v2_f0norm",
+      "acc": 0.41659951651893634,
+      "macro_f1": 0.40886544964351645,
+      "n_errors": 0
+    }
+  ]
+}
