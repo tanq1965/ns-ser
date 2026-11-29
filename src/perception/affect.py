@@ -12,6 +12,22 @@ khỏi "chính sách discretize" (hàm thuần áp lên giá trị dự đoán, 
 - `discretize_binary`: median-split (ngưỡng = median trên train, cùng convention với
   `perception.concepts.fit_thresholds`) — dùng cho AROUSAL, vì ngưỡng cố định làm
   bucket MEDIUM áp đảo mọi emotion class (67% train, không phân biệt được).
+
+Pipeline đầy đủ từ feature đến concept token (4 bước, xem scripts/run_iemocap_affect_experiment.py
+để biết nơi bước 4 thực sự diễn ra — module này chỉ làm bước 1-3):
+
+    1. Input:  AcousticFeatures (14 field, acoustic, KHÔNG phải waveform thô)
+    2. Train:  train_affect_regressor(train_features, train_VAD_thật) -> Pipeline
+               (StandardScaler + MLPRegressor, .fit() thật — khác predict_concepts()
+               vốn không train gì)
+    3. Infer:  predict_affect(features, model) -> float liên tục (vd Valence=3.2)
+    4. Discretize (hàm thuần, không train) -> ConceptToken, append vào ConceptPrediction
+       đúng contract reasoning.infer() đã dùng cho F0_HIGH/ENERGY_HIGH — tầng symbolic
+       không phân biệt được token này đến từ model hay từ ngưỡng cứng cũ:
+
+           v_pred = predict_affect(features, valence_model)        # 3.2
+           token  = "VALENCE_" + discretize_3level(v_pred)          # "VALENCE_POSITIVE"
+           cp.concepts.append(ConceptToken(name=token, confidence=1.0))
 """
 
 from typing import List
