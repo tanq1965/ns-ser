@@ -1,0 +1,25 @@
+- id: R_ANGER_AFFECT
+  type: all
+  inputs: [AROUSAL_HIGH, VALENCE_NEGATIVE]
+  conclusion: ANGER
+  explanation: "Arousal cao + valence âm — góc phần tư circumplex (Russell, 1980) ứng với anger/distress."
+
+- id: R_HAPPY_AFFECT
+  type: all
+  inputs: [AROUSAL_HIGH, VALENCE_POSITIVE]
+  conclusion: HAPPY
+  explanation: "Arousal cao + valence dương — góc phần tư circumplex ứng với happy/excited."
+
+- id: R_SAD_AFFECT
+  type: all
+  inputs: [AROUSAL_LOW, VALENCE_NEGATIVE]
+  conclusion: SAD
+  explanation: "Arousal thấp + valence âm — góc phần tư circumplex ứng với sad/depressed."
+
+- id: R_NEUTRAL_AFFECT
+  type: all
+  inputs: [AROUSAL_LOW, VALENCE_POSITIVE]
+  conclusion: NEUTRAL
+  explanation: "Arousal thấp + valence dương — lý thuyết là 'calm/content', nhưng 4-class scheme của project không có nhãn riêng nên map về NEUTRAL (nhánh còn lại của quadrant, dùng làm control đối chứng với biến thể 3-level — không fit trên dữ liệu như biến thể kia)."
+  evidence: forced_mapping
+  status: hypothesis

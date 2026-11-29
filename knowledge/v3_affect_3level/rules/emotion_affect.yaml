@@ -1,0 +1,53 @@
+# 6 rule = fit majority-class cho moi cell (AROUSAL_LOW/HIGH x VALENCE_NEGATIVE/NEUTRAL/POSITIVE)
+# tren IEMOCAP clean train (n=4290), dung nhan V/A/D THAT (khong phai du doan cua model) +
+# nhan emotion that, qua scripts/analyze_vad_distribution.py + script fit rieng - khong doan
+# tay nhu bien the binary (knowledge/v3_affect_binary). Ty le % trong explanation = ty le
+# majority-class tren train, giu lai de audit/tai lap.
+
+- id: R_ANGER_AFFECT
+  type: all
+  inputs: [AROUSAL_HIGH, VALENCE_NEGATIVE]
+  conclusion: ANGER
+  explanation: "Fit tren train: cell (AROUSAL_HIGH, VALENCE_NEGATIVE) n=859, majority ANGER 76.1% (SAD 149, NEUTRAL 40, HAPPY 16) — khop circumplex model (Russell, 1980)."
+  evidence: fitted_on_train
+  status: moderate
+
+- id: R_NEUTRAL_HIGH_AROUSAL_AFFECT
+  type: all
+  inputs: [AROUSAL_HIGH, VALENCE_NEUTRAL]
+  conclusion: NEUTRAL
+  explanation: "Fit tren train: cell (AROUSAL_HIGH, VALENCE_NEUTRAL) n=1037, majority NEUTRAL 49.7% (HAPPY 246, ANGER 160, SAD 116) — plurality yeu nhat trong 6 cell, chi hon HAPPY ~26 diem %."
+  evidence: fitted_on_train
+  status: weak
+
+- id: R_HAPPY_HIGH_AROUSAL_AFFECT
+  type: all
+  inputs: [AROUSAL_HIGH, VALENCE_POSITIVE]
+  conclusion: HAPPY
+  explanation: "Fit tren train: cell (AROUSAL_HIGH, VALENCE_POSITIVE) n=816, majority HAPPY 90.7% (NEUTRAL 52, SAD 17, ANGER 7) — cell manh nhat trong toan bo rule set, dung chinh xac dieu VALENCE duoc them vao de giai quyet (tach HAPPY khoi ANGER trong cung dai arousal cao)."
+  evidence: fitted_on_train
+  status: strong
+
+- id: R_SAD_AFFECT
+  type: all
+  inputs: [AROUSAL_LOW, VALENCE_NEGATIVE]
+  conclusion: SAD
+  explanation: "Fit tren train: cell (AROUSAL_LOW, VALENCE_NEGATIVE) n=367, majority SAD 76.0% (NEUTRAL 32, ANGER 56)."
+  evidence: fitted_on_train
+  status: moderate
+
+- id: R_NEUTRAL_LOW_AROUSAL_AFFECT
+  type: all
+  inputs: [AROUSAL_LOW, VALENCE_NEUTRAL]
+  conclusion: NEUTRAL
+  explanation: "Fit tren train: cell (AROUSAL_LOW, VALENCE_NEUTRAL) n=1024, majority NEUTRAL 60.7% (SAD 271, HAPPY 76, ANGER 55)."
+  evidence: fitted_on_train
+  status: moderate
+
+- id: R_HAPPY_LOW_AROUSAL_AFFECT
+  type: all
+  inputs: [AROUSAL_LOW, VALENCE_POSITIVE]
+  conclusion: HAPPY
+  explanation: "Fit tren train: cell (AROUSAL_LOW, VALENCE_POSITIVE) n=187, majority HAPPY 62.0% (NEUTRAL 63, SAD 7) — ngoai du doan ban dau (thuong gia thiet 'calm/content' se gan NEUTRAL hon), nhung du lieu that cho thay nguoc lai; giu theo fit, khong ap dat gia thiet tay."
+  evidence: fitted_on_train
+  status: moderate

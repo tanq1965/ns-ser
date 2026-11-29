@@ -5,12 +5,15 @@ from typing import List
 from knowledge.kg import KnowledgeGraph
 from knowledge.types import ConceptPrediction, EmotionPrediction, TraceStep
 
-# Mỗi dimension chỉ có đúng 2 state đối lập (docs/ontology_design.md mục 1).
-_DIMENSION_PAIRS = [
+# Mỗi dimension chỉ có đúng 1 token active tại 1 thời điểm (docs/ontology_design.md mục 1)
+# — có thể có 2 state đối lập (F0_HIGH/F0_LOW) hoặc 3 state (AROUSAL_LOW/MEDIUM/HIGH).
+_DIMENSION_GROUPS = [
     ("F0_HIGH", "F0_LOW"),
     ("ENERGY_HIGH", "ENERGY_LOW"),
     ("RATE_FAST", "RATE_SLOW"),
     ("PAUSE_LONG", "PAUSE_SHORT"),
+    ("AROUSAL_LOW", "AROUSAL_HIGH"),
+    ("VALENCE_NEGATIVE", "VALENCE_NEUTRAL", "VALENCE_POSITIVE"),
 ]
 
 
@@ -22,10 +25,11 @@ def infer(concepts: ConceptPrediction, kg: KnowledgeGraph) -> EmotionPrediction:
     """
     facts = {token.name for token in concepts.concepts}
 
-    for high, low in _DIMENSION_PAIRS:
-        if high in facts and low in facts:
+    for group in _DIMENSION_GROUPS:
+        active = [token for token in group if token in facts]
+        if len(active) > 1:
             raise ValueError(
-                f"Conflicting concept tokens cho cùng 1 dimension: '{high}' và '{low}' "
+                f"Conflicting concept tokens cho cùng 1 dimension: {active} "
                 "cùng có mặt trong facts đầu vào."
             )
 

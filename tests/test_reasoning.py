@@ -160,6 +160,14 @@ def test_conflicting_input_tokens_raises():
         infer(_concepts("F0_HIGH", "F0_LOW", "ENERGY_HIGH", "RATE_FAST", "PAUSE_SHORT"), kg)
 
 
+def test_conflicting_3way_valence_tokens_raises():
+    # VALENCE_NEGATIVE/NEUTRAL/POSITIVE la 1 dimension 3 muc (knowledge/v3_affect_3level) -
+    # 2/3 token cung active van phai raise, khong chi truong hop dung het ca 3.
+    kg = load_kg("knowledge")
+    with pytest.raises(ValueError, match="VALENCE"):
+        infer(_concepts("F0_HIGH", "ENERGY_HIGH", "RATE_FAST", "PAUSE_SHORT", "VALENCE_NEGATIVE", "VALENCE_POSITIVE"), kg)
+
+
 def test_emotion_conflict_raises():
     """KG test-only (không đụng knowledge/ thật): 2 rule cùng premise "A",
     mỗi rule conclude 1 emotion khác nhau -> 1 facts set kích hoạt cả 2 cùng
