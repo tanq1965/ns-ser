@@ -1,0 +1,35 @@
+{
+  "dataset": "IEMOCAP (clean, xxx-excluded, F0 chuan hoa theo speaker)",
+  "run_at": "2026-11-27",
+  "note": "So voi iemocap_3system_comparison_clean_2026_11_10 (cung tap sach nhung F0 la Hz tho): run nay fit nguong F0 tren DO LECH so voi baseline rieng tung speaker (median F0 cua chinh ho) thay vi median toan cuc, de loai confound gender (nu ~207.8Hz vs nam ~132.5Hz trung binh tren tap nay, memory 2026-11-10). Baseline train/test tinh doc lap vi IEMOCAP split theo session nen speaker test khong xuat hien trong train.",
+  "n_train": 4290,
+  "n_test": 1241,
+  "n_train_speakers": 8,
+  "n_test_speakers": 2,
+  "n_train_concept_skipped": 0,
+  "n_test_concept_skipped": 0,
+  "comparison": [
+    {
+      "config": "majority-class ('NEUTRAL')",
+      "test_acc": 0.30942788074133765,
+      "test_macro_f1": null
+    },
+    {
+      "config": "rule-based (neuro-symbolic, F0 chuan hoa theo speaker)",
+      "test_acc": 0.34730056406124094,
+      "test_macro_f1": 0.32865232558608637,
+      "n_reasoning_errors": 0
+    },
+    {
+      "config": "end-to-end neural (MLP tren acoustic feature, F0 van tho - khong doi)",
+      "test_acc": 0.5165189363416599,
+      "test_macro_f1": 0.5128427899908441
+    },
+    {
+      "config": "concept-bottleneck neural (4 concept token, F0 chuan hoa theo speaker)",
+      "test_acc": 0.40531829170024175,
+      "test_macro_f1": 0.39757777378312664,
+      "n_samples_skipped_concept_conflict": 0
+    }
+  ]
+}

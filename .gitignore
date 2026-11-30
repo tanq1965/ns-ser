@@ -2,7 +2,7 @@ data/raw/
 data/processed/
 data/IEMOCAP/
 data/MELD/
-
+data/IEMOCAP_full_release_withoutVideos_audioOnly/
 experiments/runs/*/checkpoint/
 
 __pycache__/
