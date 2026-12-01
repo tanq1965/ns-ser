@@ -213,3 +213,12 @@ Trên dev, cả 2 scheme đều đồng thuận: `valence=SSL, arousal=hand-craf
 | binary | 0.4210 / 0.4187 | 0.4403 / 0.4358 | **0.4435 / 0.4472** | χ²=0.04, p≈0.84 (không khác biệt) |
 
 Hybrid nhất quán nhích cao hơn full-SSL ở cả 2 scheme (quy trình chọn kiến trúc hợp lệ, không leak), nhưng **chưa đạt ý nghĩa thống kê** so với full-SSL — số điểm bất đồng giữa 2 cấu hình trên test quá ít (17 điểm ở 3-level, 226 ở binary) để χ² vượt ngưỡng. Kết luận trung thực: hybrid là hướng có cơ sở (khớp lý do kỹ thuật: Valence cần semantic hơn SSL nắm được, Arousal cần prosody trực tiếp hơn hand-crafted nắm được), đáng ghi nhận là lựa chọn nhất quán trên dev, nhưng KHÔNG nên khẳng định "hybrid tốt hơn full-SSL" như 1 kết luận chắc chắn — chỉ full-SSL/hybrid thắng full-hand-crafted là kết luận đủ vững (đặc biệt scheme 3-level).
+
+### 8. Oracle Experiment — chẩn đoán nguồn gốc sai số — thêm 2026-12-01
+
+Xem báo cáo đầy đủ: `docs/oracle_experiment_report.md` (`scripts/run_iemocap_oracle_experiment.py`). Tóm tắt 2 phát hiện cốt lõi, đảo ngược hẳn hướng ưu tiên so với giả định ban đầu ở mục 1 (ontology này từng coi Arousal là trục chính, Valence là bổ sung yếu):
+
+1. **Sai số Valence áp đảo hoàn toàn sai số Arousal** đối với emotion classification cuối (Oracle hoá Arousal: Δacc ≈ 0, không có ý nghĩa thống kê ở mọi representation/scheme; Oracle hoá Valence: Δacc +14% đến +42%, có ý nghĩa thống kê mạnh).
+2. **Rule-to-Ceiling Gap = 0** ở cả 2 scheme (verify thủ công, khớp rule-vs-majority-test 4/4 và 6/6) — rule base hiện tại đã khai thác tối đa thông tin từ 2 token AROUSAL/VALENCE. Nút nghẽn thực sự là **Concept Representation** (Empirical Concept Ceiling chỉ 62.9%/70.8%, do 1 tổ hợp AROUSAL×VALENCE chứa nhiều emotion khác nhau — vd (HIGH,NEGATIVE) binary: ANGER chỉ 46% dominant), không phải rule set hay reasoning engine.
+
+→ Kết luận cho ĐATN: ưu tiên (1) cải thiện Neural Perception riêng cho Valence, (2) mở rộng Concept Representation (vượt ra ngoài 2D Arousal-Valence); **không** cần đầu tư thêm vào symbolic reasoning engine/conflict/fallback — các cơ chế này đã tối ưu tuyệt đối với concept space hiện tại (rule_coverage=100%, fallback=0%, conflict=0% đo thực nghiệm ở mọi config).
