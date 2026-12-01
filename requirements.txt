@@ -10,3 +10,9 @@ pandas>=2.2
 scikit-learn>=1.5    # perception: chỉ dùng cho metrics, không train classifier. src/models: MLPClassifier cho 2 baseline.
 matplotlib>=3.9
 joblib>=1.3           # src/models — serialize MLPClassifier checkpoint
+
+# src/perception/ssl_embeddings.py, ssl_affect.py — speech-to-concept từ pretrained speech
+# representation (HuBERT-base), song song với đường hand-crafted (đề tài Giai đoạn 1 mục 2)
+torch>=2.6            # yêu cầu tối thiểu của transformers cho HubertModel; cài bản +cuXXX khớp
+                        # driver CUDA của máy nếu có GPU (xem download.pytorch.org/whl/)
+transformers>=4.57

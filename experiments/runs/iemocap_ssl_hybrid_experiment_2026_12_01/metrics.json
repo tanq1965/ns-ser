@@ -1,0 +1,106 @@
+{
+  "run_at": "2026-12-01",
+  "dev_session": 4,
+  "n_train_inner": 3258,
+  "n_dev": 1031,
+  "n_train_full": 4289,
+  "n_test": 1240,
+  "dev_selection": {
+    "hc_hc_3level": {
+      "acc": 0.2521823472356935,
+      "macro_f1": 0.10347933791239725,
+      "n_errors": 0
+    },
+    "hc_hc_binary": {
+      "acc": 0.4296799224054316,
+      "macro_f1": 0.42777935705634185,
+      "n_errors": 0
+    },
+    "hc_ssl_3level": {
+      "acc": 0.25315227934044615,
+      "macro_f1": 0.10696065997810217,
+      "n_errors": 0
+    },
+    "hc_ssl_binary": {
+      "acc": 0.37827352085354027,
+      "macro_f1": 0.3765412204173193,
+      "n_errors": 0
+    },
+    "ssl_hc_3level": {
+      "acc": 0.4151309408341416,
+      "macro_f1": 0.37633856800636845,
+      "n_errors": 0
+    },
+    "ssl_hc_binary": {
+      "acc": 0.486905916585839,
+      "macro_f1": 0.45775494435914993,
+      "n_errors": 0
+    },
+    "ssl_ssl_3level": {
+      "acc": 0.3773035887487876,
+      "macro_f1": 0.3391731388864164,
+      "n_errors": 0
+    },
+    "ssl_ssl_binary": {
+      "acc": 0.41998060135790494,
+      "macro_f1": 0.39099455779378567,
+      "n_errors": 0
+    }
+  },
+  "chosen_architecture": {
+    "3level": [
+      "ssl",
+      "hc"
+    ],
+    "binary": [
+      "ssl",
+      "hc"
+    ]
+  },
+  "final_test_results": {
+    "3level": {
+      "valence_source": "ssl",
+      "arousal_source": "hc",
+      "acc": 0.38548387096774195,
+      "macro_f1": 0.3393179185715622,
+      "n_errors": 0
+    },
+    "binary": {
+      "valence_source": "ssl",
+      "arousal_source": "hc",
+      "acc": 0.4435483870967742,
+      "macro_f1": 0.447249619777783,
+      "n_errors": 0
+    }
+  },
+  "reference_results_same_test": {
+    "full_handcrafted_3level": {
+      "acc": 0.31370967741935485,
+      "macro_f1": 0.1297833740613371
+    },
+    "full_handcrafted_binary": {
+      "acc": 0.42096774193548386,
+      "macro_f1": 0.4187233276767143
+    },
+    "full_ssl_3level": {
+      "acc": 0.3782258064516129,
+      "macro_f1": 0.32180273280492777
+    },
+    "full_ssl_binary": {
+      "acc": 0.4403225806451613,
+      "macro_f1": 0.43582132890505637
+    }
+  },
+  "mcnemar_hybrid_vs_full_ssl": {
+    "3level": {
+      "chi2": 3.764705882352941,
+      "hybrid_right_ssl_wrong": 13,
+      "hybrid_wrong_ssl_right": 4
+    },
+    "binary": {
+      "chi2": 0.03982300884955752,
+      "hybrid_right_ssl_wrong": 115,
+      "hybrid_wrong_ssl_right": 111
+    }
+  }
+}

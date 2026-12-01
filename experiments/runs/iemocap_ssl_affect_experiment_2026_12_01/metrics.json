@@ -1,0 +1,58 @@
+{
+  "dataset": "IEMOCAP clean (Session 5 test), SSL embedding (HuBERT-base) vs hand-crafted acoustic feature",
+  "run_at": "2026-12-01",
+  "n_train": 4289,
+  "n_test": 1240,
+  "regressor_quality_test": {
+    "handcrafted_valence": {
+      "mae": 0.7881127801615767,
+      "pearson_r": 0.25371905091566554
+    },
+    "handcrafted_arousal": {
+      "mae": 0.440383209425766,
+      "pearson_r": 0.6585197866662473
+    },
+    "ssl_valence": {
+      "mae": 0.838605592685295,
+      "pearson_r": 0.3686634823523447
+    },
+    "ssl_arousal": {
+      "mae": 0.6188438965527376,
+      "pearson_r": 0.5310030011697595
+    }
+  },
+  "arousal_median_threshold_train": 3.0,
+  "valence_median_threshold_train": 3.0,
+  "comparison": [
+    {
+      "config": "affect_handcrafted_3level",
+      "acc": 0.31370967741935485,
+      "macro_f1": 0.1297833740613371,
+      "n_errors": 0
+    },
+    {
+      "config": "affect_handcrafted_binary",
+      "acc": 0.42096774193548386,
+      "macro_f1": 0.4187233276767143,
+      "n_errors": 0
+    },
+    {
+      "config": "affect_ssl_3level",
+      "acc": 0.3782258064516129,
+      "macro_f1": 0.32180273280492777,
+      "n_errors": 0
+    },
+    {
+      "config": "affect_ssl_binary",
+      "acc": 0.4403225806451613,
+      "macro_f1": 0.43582132890505637,
+      "n_errors": 0
+    },
+    {
+      "config": "majority",
+      "acc": 0.3096774193548387,
+      "macro_f1": null,
+      "n_errors": 0
+    }
+  ]
+}

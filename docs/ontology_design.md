@@ -163,3 +163,53 @@ Arousal inference
 ### 6. Hành vi trace khi no-match
 
 no-match APPEND 1 `TraceStep(rule_id="none", conclusion="no_match", ...)` vào trace đã ghi được, KHÔNG thay thế toàn bộ trace. Lý do: nếu 1 rule đã thực sự fire trước khi tắc (như nhánh A ở mục 5), xoá mất bước đó sẽ làm mất thông tin suy luận đã đi được tới đâu — ngược với mục tiêu explainability của reasoning trace.
+
+### 7. Speech-to-concept từ pretrained speech representation — thêm 2026-12-01
+
+Đề tài Giai đoạn 1 mục 2 yêu cầu "xây dựng hoặc kế thừa speech-to-concept module từ các mô hình speech representation có sẵn". Đường cũ (`perception/features.py`) chỉ dùng hand-crafted DSP (F0/energy/rate/pause qua `librosa`), không dùng pretrained model nào — đọc sát yêu cầu thì chưa khớp.
+
+**Giải pháp: thêm nhánh thứ 2, chạy song song, không sửa nhánh cũ.**
+
+```
+.wav ──► perception/ssl_embeddings.py ──► perception/ssl_affect.py ──► ConceptToken (VALENCE_*/AROUSAL_*)
+         (HuBERT-base, mean-pool        (regressor Valence/Arousal,          │
+          last_hidden_state, 768-dim)    cùng kiến trúc affect.py)            ▼
+                                                                    cùng knowledge/v3_affect_*/
+                                                                    cùng reasoning.infer() với
+                                                                    nhánh hand-crafted
+```
+
+- **Model:** `facebook/hubert-base-ls960` — theo khảo sát literature, nhỉnh hơn wav2vec2-base vài điểm trên IEMOCAP speaker-independent, generalize cross-dataset tốt hơn (arxiv 2111.02735).
+- **Target:** Valence/Arousal thật (`iemocap_vad.py`), KHÔNG train lại 4 concept F0/ENERGY/RATE/PAUSE gốc — tái dùng đúng pattern "neural perception" đã có ở mục 1 (regressor, không phải rule-threshold), chỉ đổi input từ 14-dim AcousticFeatures sang 768-dim SSL embedding. Discretize dùng lại nguyên `discretize_3level`/`discretize_binary` của `affect.py` (re-export trong `ssl_affect.py`, không duplicate).
+- **Không sửa `knowledge/ontology.yaml` gốc** — giống nguyên tắc đã áp dụng khi thêm VALENCE ở mục 1, nhánh SSL dùng chung `knowledge/v3_affect_3level/` và `knowledge/v3_affect_binary/` đã có sẵn.
+- **Mục đích so sánh:** `scripts/run_iemocap_ssl_affect_experiment.py` chạy 2 regressor (hand-crafted vs SSL embedding) trên CÙNG target, CÙNG test split, đối chiếu MAE/Pearson r + acc/macroF1 + McNemar — trả lời câu hỏi "SSL embedding có cải thiện affect pipeline so với hand-crafted feature không", không phải để thay thế hand-crafted path.
+- **Giới hạn đã biết:** HuBERT-base forward pass là frozen (không fine-tune) — chỉ dùng làm feature extractor, giữ đúng tinh thần "kế thừa" của yêu cầu đề tài, không phải "huấn luyện lại representation model".
+
+**Kết quả thực nghiệm** (`scripts/run_iemocap_ssl_affect_experiment.py`, IEMOCAP clean test, n_train=4289/n_test=1240 — 2 sample bị loại vì lệch nhãn giữa `processed_clean` và `training_data.csv` hiện tại, xem ví dụ `Ses02F_script02_2_F034`): kết quả **không đồng nhất theo 1 chiều**, trái với kỳ vọng "SSL luôn tốt hơn hand-crafted":
+
+| | Valence (Pearson r) | Arousal (Pearson r) |
+|---|---|---|
+| Hand-crafted (14 feature) | 0.2537 | **0.6585** |
+| SSL embedding (HuBERT-base) | **0.3687** | 0.5310 |
+
+SSL embedding cho tín hiệu Valence tốt hơn (đúng hướng literature: Valence cần nhiều hơn prosody thô, embedding ngữ nghĩa/paralinguistic nắm được phần nào tín hiệu này) nhưng lại cho tín hiệu Arousal **yếu hơn** hand-crafted — hợp lý vì Arousal tương quan trực tiếp với chính F0/energy/rate thô (Scherer, 2003), nên feature thiết kế tay sát đúng mục tiêu hơn 1 embedding tổng quát (huấn luyện ban đầu cho ASR, không phải cho affect).
+
+Sau discretize + symbolic reasoning, SSL thắng ở cả 2 scheme:
+
+| Scheme | Hand-crafted (acc / macroF1) | SSL (acc / macroF1) | McNemar χ² |
+|---|---|---|---|
+| 3-level | 0.3137 / 0.1298 | 0.3782 / 0.3218 | **24.38 (p<0.001, có ý nghĩa)** |
+| binary | 0.4210 / 0.4187 | 0.4403 / 0.4358 | 1.01 (p>0.05, không khác biệt) |
+
+Ở scheme 3-level, SSL thắng hand-crafted có ý nghĩa thống kê rõ — macroF1 gấp gần 2.5 lần (0.32 vs 0.13), dù chính Valence regressor của SSL cũng chỉ r=0.37 (yếu). Ở scheme binary, 2 nguồn không khác biệt có ý nghĩa. Kết luận: pretrained SSL representation **cải thiện được** chất lượng pipeline symbolic ở ít nhất 1 chính sách discretize, nhưng không phải "càng SSL càng tốt" một cách tuyệt đối trên mọi chỉ số — đúng tinh thần đối chiếu công bằng 2 nguồn, không phải chọn 1 làm "chính thức".
+
+**Thử nghiệm hybrid (per-target source selection) — `scripts/run_iemocap_ssl_hybrid_experiment.py`.** Vì Valence r thắng về SSL nhưng Arousal r thắng về hand-crafted (bảng trên), có giả thuyết: dùng SSL cho Valence + hand-crafted cho Arousal có thể tốt hơn dùng 1 nguồn duy nhất cho cả 2. Để tránh test-set leakage/HARKing (không được dùng chính số liệu trên test để chọn kiến trúc rồi báo cáo lại trên cùng test), kiến trúc được chọn qua 1 dev set tách riêng từ train: Session 1-3 = train_inner, Session 4 = dev, Session 5 = test (không đụng đến cho tới bước đánh giá cuối).
+
+Trên dev, cả 2 scheme đều đồng thuận: `valence=SSL, arousal=hand-crafted` thắng macroF1. Áp kiến trúc này lên test (đánh giá đúng 1 lần):
+
+| Scheme | full hand-crafted | full SSL | hybrid (valence=SSL, arousal=hand-crafted) | McNemar hybrid vs full-SSL |
+|---|---|---|---|---|
+| 3-level | 0.3137 / 0.1298 | 0.3782 / 0.3218 | **0.3855 / 0.3393** | χ²=3.76, p≈0.053 (cận ngưỡng, chưa đạt) |
+| binary | 0.4210 / 0.4187 | 0.4403 / 0.4358 | **0.4435 / 0.4472** | χ²=0.04, p≈0.84 (không khác biệt) |
+
+Hybrid nhất quán nhích cao hơn full-SSL ở cả 2 scheme (quy trình chọn kiến trúc hợp lệ, không leak), nhưng **chưa đạt ý nghĩa thống kê** so với full-SSL — số điểm bất đồng giữa 2 cấu hình trên test quá ít (17 điểm ở 3-level, 226 ở binary) để χ² vượt ngưỡng. Kết luận trung thực: hybrid là hướng có cơ sở (khớp lý do kỹ thuật: Valence cần semantic hơn SSL nắm được, Arousal cần prosody trực tiếp hơn hand-crafted nắm được), đáng ghi nhận là lựa chọn nhất quán trên dev, nhưng KHÔNG nên khẳng định "hybrid tốt hơn full-SSL" như 1 kết luận chắc chắn — chỉ full-SSL/hybrid thắng full-hand-crafted là kết luận đủ vững (đặc biệt scheme 3-level).
